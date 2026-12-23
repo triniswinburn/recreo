@@ -50,16 +50,21 @@ h1.intro{bottom:calc(50% + var(--u)*var(--k)*3 + 26px)}.hint{top:calc(50% + var(
 #gift:not(:disabled):hover .lid{transform:translateY(calc(var(--u)*-.16)) rotate(-1.2deg)}
 .wait #gift{animation:nudge 3.2s 1.6s infinite}@keyframes nudge{0%,82%,100%{transform:none}86%{transform:rotate(-1.6deg)}90%{transform:rotate(1.6deg)}94%{transform:rotate(-.9deg)}}
 .msg p{font-size:18px;max-width:34ch;margin:0 auto}
-.msg a{display:flex;align-items:center;justify-content:center;min-height:54px;margin:20px auto 10px;max-width:320px;background:var(--gold);color:var(--on);font-weight:700;font-size:18px;text-decoration:none;border-radius:6px;transition:transform .25s,background .2s}
+.msg a{display:flex;align-items:center;justify-content:center;min-height:54px;margin:20px auto 4px;max-width:320px;background:var(--gold);color:var(--on);font-weight:700;font-size:18px;text-decoration:none;border-radius:6px;transition:transform .25s,background .2s}
 .msg a:hover{background:#ffe08a;transform:translateY(-2px)}.msg a:active{transform:scale(.98)}
 .msg .sign{margin-top:18px;font-size:clamp(25px,7vw,32px);font-weight:750;line-height:1.15;letter-spacing:-.01em;color:var(--gold);max-width:none}.sign span{display:block;margin-top:5px;font-size:18px;font-weight:500;letter-spacing:0;color:var(--ink)}
-.msg small{display:block;font-size:14px;color:#b9d2ca}
-@media(min-width:760px){
-main{--u:min(5.6vw,8.4vh,60px);max-width:1040px;display:grid;grid-template:auto auto/minmax(0,1fr) minmax(0,1fr);column-gap:clamp(40px,6vw,88px);row-gap:18px;align-content:center;text-align:left;padding-inline:40px}
+.mu{min-height:44px;padding:0 10px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:#cfe3dc;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.mu:hover{color:var(--ink)}.mu:focus-visible{outline:3px solid var(--gold)}
+/* Horizontal: dibujo a la izquierda y mensaje a la derecha; todo escala con la pantalla */
+@media(min-width:760px),(min-width:560px) and (max-height:480px){
+main{--u:min(5.6vw,8.4vh,110px);max-width:max(1040px,66vw);display:grid;grid-template:auto auto/minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,6vw,150px);row-gap:2.4vh;align-content:center;text-align:left;padding:10px 40px}
 #gift{grid-area:1/1/3/2;justify-self:center;align-self:center}.top{align-self:end}.top h1{align-self:end}.low{align-self:start}
-h1{font-size:clamp(40px,5.4vw,60px)}.msg p,.msg a{margin-inline:0}.msg .sign{margin-top:22px}.msg a{margin-top:24px}}
-@media(max-height:835px) and (max-width:759px){main{--u:min(10.5vw,4.9vh);--k:1.12;gap:14px;padding-block:16px}.msg .sign{margin-top:14px}.msg a{margin-top:16px}}
-@media(max-height:700px) and (max-width:759px){main{--u:min(10vw,4.9vh,54px);--k:1.32}h1{font-size:30px}.msg p{font-size:17px;line-height:1.4}.msg a{min-height:50px;margin:12px auto 6px}.msg .sign{margin-top:10px;font-size:23px}.sign span{font-size:16px;margin-top:2px}.msg small{font-size:13px}main{gap:12px;padding-block:14px}}
+h1{font-size:clamp(27px,min(5.4vw,8.6vh),104px)}h1.intro{bottom:calc(50% + var(--u)*3 + 3.6vh)}.hint{top:calc(50% + var(--u)*3.65 + 2.6vh)}.intro.hint{font-size:clamp(15px,3vh,30px)}
+.msg p,.msg a{margin-inline:0}.msg p{font-size:clamp(14px,min(2.2vw,2.75vh),32px);line-height:1.45}
+.msg .sign{margin-top:2.8vh;font-size:clamp(19px,min(3.6vw,4.7vh),56px)}.sign span{font-size:.58em;margin-top:.15em}
+.msg a{margin:3.2vh 0 .6vh;min-height:clamp(44px,8.2vh,96px);max-width:clamp(250px,26vw,560px);font-size:clamp(16px,2.7vh,31px)}.mu{font-size:clamp(14px,2.2vh,24px);margin-left:-10px}}
+@media(max-height:835px) and (max-width:559px){main{--u:min(10.5vw,4.9vh);--k:1.12;gap:14px;padding-block:16px}.msg .sign{margin-top:14px}.msg a{margin-top:16px}}
+@media(max-height:700px) and (max-width:559px){main{--u:min(10vw,4.9vh,54px);--k:1.32}h1{font-size:30px}.msg p{font-size:17px;line-height:1.4}.msg a{min-height:50px;margin:12px auto 2px}.msg .sign{margin-top:10px;font-size:23px}.sign span{font-size:16px;margin-top:2px}main{gap:12px;padding-block:14px}}
+@media(max-width:350px){main{--u:min(10vw,4vh);--k:1.5;padding-inline:16px}h1{font-size:27px}.msg p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
 </head>
@@ -77,7 +82,7 @@ h1{font-size:clamp(40px,5.4vw,60px)}.msg p,.msg a{margin-inline:0}.msg .sign{mar
       <p id="texto">Junté doce juegos en un solo lugar para que los disfrutes a tu ritmo. Parte por el nivel suave y sube cuando quieras.</p>
       <p class="sign">Te quiero muchoooo<span>Trini</span></p>
       <a href="../">Empezar a jugar</a>
-      <small>Es gratis y funciona en el celular y el computador.</small>
+      <button class="mu" id="mu" type="button">Silenciar música</button>
     </div>
   </div>
 </main>
@@ -94,10 +99,17 @@ h1{font-size:clamp(40px,5.4vw,60px)}.msg p,.msg a{margin-inline:0}.msg .sign{mar
   const spots = [[3.2, 0]]; for (let r = 0; r < 6; r++) for (let c = 0; c <= r; c++) spots.push([3.2 - r / 2 + c, r + 1]); spots.push([2.7, 7], [3.7, 7]);
   const box = spots.map((_, i) => [.7 + i % 6, 3.7 + Math.floor(i / 6)]), mix = box.map((_, i) => i).sort((a, b) => (a * 7 + 3) % 24 - (b * 7 + 3) % 24);
   $('#tiles').innerHTML = spots.map(([x, y], i) => { const [a, b] = box[mix[i]], d = deco[i], c = i === 0 ? 'transparent' : i > 21 ? '#a9743f' : d ? d[0] : green[i % 3]; return `<span class="t${i ? '' : ' star'}" style="--x0:${a};--y0:${b};--x1:${x};--y1:${y};--i:${i};--r:0deg;--c0:${red[(a + b * 2 | 0) % 3]};--c1:${c}">${i === 0 ? `<svg viewBox="0 0 24 24" style="width:135%;color:#f6cf65"><path d="${star}"/></svg>` : d ? d[1] : ''}</span>`; }).join('');
+  // Noche de paz: coro sintetizado para esta tarjeta. Parte con el toque, como exigen los celulares
+  const song = new Audio('noche.mp3'), mu = $('#mu'); song.preload = 'auto';
+  const label = () => { mu.textContent = song.paused ? 'Escuchar música' : 'Silenciar música'; };
+  const play = () => { if (song.ended) song.currentTime = 0; song.play().catch(label); };
+  for (const e of ['play', 'pause', 'ended']) song.addEventListener(e, label);
+  mu.onclick = () => song.paused ? play() : song.pause();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); });
   const g = $('#gift');
   g.onclick = () => {
     document.body.className = 'open'; g.disabled = true; g.setAttribute('aria-label', 'Árbol de Navidad hecho con fichas de los juegos'); burst = 1;
-    try { const a = new (window.AudioContext || window.webkitAudioContext)(); a.resume(); [523, 659, 784, 1047, 1319].forEach((f, i) => { const t = a.currentTime + .15 + i * .14, o = a.createOscillator(), v = a.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.16, t + .01); v.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(v).connect(a.destination); o.start(t); o.stop(t + 1); }); } catch {}
+    play();
     setTimeout(() => $('#feliz').focus({ preventScroll: true }), 1400);
   };
   // Distancia entre el lugar final del regalo y el centro de la pantalla
