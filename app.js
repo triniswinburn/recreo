@@ -120,7 +120,7 @@ let view = 'home', cur = null, picked = 0, floodJob = 0;
 const VIEWS = ['home', 'setup', 'play', 'done'];
 function show(v) { view = v; VIEWS.forEach(k => $('#' + k).hidden = k !== v); scrollTo(0, 0); }
 const rectOf = el => { const r = el?.getBoundingClientRect?.(); return r && r.width ? r : null; };
-const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 30px)`;
+const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 10px)`;
 const FULL = 'inset(0px 0px 0px 0px round 0px)';
 async function sweep(color, from, to, ms) {
   const f = $('#flood'); f.style.background = color; f.style.visibility = 'visible';
@@ -150,22 +150,22 @@ async function toPlay(g, d, resume) {
 
 /* ---------- Dibujos de las fichas ---------- */
 const art = g => {
-  const k = '#0c2326', w = (o = .5) => `rgb(255 255 255/${o})`, sq = (x, y, f, s = 34) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="9" fill="${f}"/>`, tx = (x, y, t, f = k, z = 21) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`;
+  const k = '#0c2326', w = (o = .5) => `rgb(255 255 255/${o})`, sq = (x, y, f, s = 34) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="3" fill="${f}"/>`, tx = (x, y, t, f = k, z = 21) => `<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`;
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
     sudoku: () => { const v = [5, '', 8, 1, '', 2, '', 6, 7, '', 3, '', '', 9, '', 4]; return G((x, y, i) => sq(x * 38, y * 38, i === 5 ? k : v[i] ? w(.62) : w(.28)) + (v[i] ? tx(x * 38 + 17, y * 38 + 25, v[i], i === 5 ? '#ffd55e' : k) : '')); },
     reinas: () => { const c = ['#ffe08a', '#ffe08a', '#a4d8ff', '#a4d8ff', '#ffe08a', '#d3bfff', '#d3bfff', '#a4d8ff', '#a9e8c4', '#d3bfff', '#d3bfff', '#a4d8ff', '#a9e8c4', '#a9e8c4', '#a9e8c4', '#a4d8ff']; return G((x, y, i) => sq(x * 38, y * 38, c[i], 36)) + crown(42, 4, 1.15) + crown(118, 42, 1.15) + crown(4, 80, 1.15) + crown(80, 118, 1.15); },
-    trazo: () => G((x, y) => sq(x * 38, y * 38, w(.35))) + `<path d="M17 17h76v38H17v38h38v38h76V17" fill="none" stroke="${k}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>` + [[17, 17, 1], [93, 55, 2], [55, 93, 3], [131, 17, 4]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>` + tx(x, y + 6, n, k, 17)).join(''),
+    trazo: () => G((x, y) => sq(x * 38, y * 38, w(.35))) + `<path d="M17 17h76v38H17v38h38v38h76V17" fill="none" stroke="${k}" stroke-width="19" stroke-linecap="square" stroke-linejoin="miter"/>` + [[17, 17, 1], [93, 55, 2], [55, 93, 3], [131, 17, 4]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>` + tx(x, y + 6, n, k, 17)).join(''),
     bloques: () => [[1, 0, '#ffe066'], [2, 0, '#ffe066'], [1, 1, '#ffe066'], [2, 1, '#ffe066'], [0, 2, k], [0, 3, k], [1, 3, k], [2, 3, '#8fdcff'], [3, 3, '#8fdcff'], [3, 2, '#8fdcff'], [3, 1, '#8fdcff']].map(([x, y, f]) => sq(x * 38, y * 38, f, 36)).join(''),
     suma: () => [[0, 0, 2, .75], [1, 0, 4, .6], [2, 0, 2, .75], [0, 1, 8, .45], [1, 1, 8, .45], [2, 1, 4, .6], [1, 2, 1, .9]].map(([x, y, t, o]) => sq(x * 50, y * 50, w(o), 46) + tx(x * 50 + 23, y * 50 + 32, t, k, 26)).join('') + `<circle cx="123" cy="123" r="23" fill="${k}"/>` + tx(123, 131, '×2', '#fff', 22),
     buscaminas: () => { const v = [0, 1, 'f', 1, 0, 2, 3, 2, 1, 2, 'm', 'c', 'c', 'c', 'c', 'c']; return G((x, y, i) => sq(x * 38, y * 38, v[i] === 'c' ? '#2f9f77' : v[i] === 'f' ? '#2f9f77' : w(.55)) + (v[i] > 0 ? tx(x * 38 + 17, y * 38 + 25, v[i]) : '')) + `<g transform="translate(82 6)"><path d="M6 21V2" stroke="${k}" stroke-width="3" stroke-linecap="round"/><path d="M7 2l13 6-13 6z" fill="#fff"/></g><g transform="translate(81 81)">${MINE.replace(/<\/?svg[^>]*>/g, '')}</g>`; },
-    mahjong: () => [[0, 8, 4], [50, 8, 31], [100, 8, 9], [25, 76, 34], [75, 76, 11]].map(([x, y, f]) => `<rect x="${x + 3}" y="${y + 4}" width="45" height="58" rx="8" fill="#0c2326"/><rect x="${x}" y="${y}" width="45" height="58" rx="8" fill="#fffdf6"/><svg x="${x}" y="${y}" width="45" height="58" ${mjFace(f).slice(4)}`).join(''),
-    conecta: () => G((x, y) => sq(x * 38, y * 38, w(.3))) + [['M17 17v76h38', '#fff', 17, 17, 55, 93], ['M55 17h76v38', k, 55, 17, 131, 55], ['M55 55h38v76H17', '#ffd55e', 55, 55, 17, 131]].map(([q, f, a, b, c, e]) => `<path d="${q}" fill="none" stroke="${f}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a}" cy="${b}" r="14" fill="${f}"/><circle cx="${c}" cy="${e}" r="14" fill="${f}"/>`).join(''),
+    mahjong: () => [[0, 8, 4], [50, 8, 31], [100, 8, 9], [25, 76, 34], [75, 76, 11]].map(([x, y, f]) => `<rect x="${x + 3}" y="${y + 4}" width="45" height="58" rx="3" fill="#0c2326"/><rect x="${x}" y="${y}" width="45" height="58" rx="3" fill="#fffdf6"/><svg x="${x}" y="${y}" width="45" height="58" ${mjFace(f).slice(4)}`).join(''),
+    conecta: () => G((x, y) => sq(x * 38, y * 38, w(.3))) + [['M17 17v76h38', '#fff', 17, 17, 55, 93], ['M55 17h76v38', k, 55, 17, 131, 55], ['M55 55h38v76H17', '#ffd55e', 55, 55, 17, 131]].map(([q, f, a, b, c, e]) => `<path d="${q}" fill="none" stroke="${f}" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="${a}" cy="${b}" r="14" fill="${f}"/><circle cx="${c}" cy="${e}" r="14" fill="${f}"/>`).join(''),
     solitario: () => [[0, 0, -9, 13, 0], [30, 14, 2, 12, 1], [62, 34, 13, 11, 2]].map(([x, y, a, v, s]) => cardArt(x, y, a, v, s)).join(''),
     piramide: () => [[50, 0, 9, 1], [28, 30, 4, 0], [72, 30, 7, 3], [6, 62, 6, 2], [50, 62, 13, 1], [94, 62, 5, 3]].map(([x, y, v, s]) => cardArt(x, y, 0, v, s, .72)).join(''),
-    flechas: () => [['M17 131V17', 17, 6, 0], ['M55 131V93h38v38h38V60', 131, 48, 0], ['M55 17h38v38H62', 50, 55, 270]].map(([q, x, y, a], i) => `<path d="${q}" fill="none" stroke="${i === 1 ? '#fff' : k}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0-10L16 13H-16z" fill="${i === 1 ? '#fff' : k}" stroke="${i === 1 ? '#fff' : k}" stroke-width="5" stroke-linejoin="round"/>`).join(''),
-    retazos: () => [[0, 0, 2, 2, '#ff9c86', 4], [2, 0, 2, 1, '#8fd4ff', 2], [2, 1, 1, 3, '#c9b0ff', 3], [3, 1, 1, 2, '#ffe08a', 2], [0, 2, 2, 2, k, ''], [3, 3, 1, 1, '#fff', '']].map(([x, y, a, b, f, t]) => `<rect x="${x * 38}" y="${y * 38}" width="${a * 38 - 4}" height="${b * 38 - 4}" rx="10" fill="${f}"/>` + tx(x * 38 + a * 19 - 2, y * 38 + b * 19 + 6, t)).join('')
+    flechas: () => [['M17 131V17', 17, 6, 0], ['M55 131V93h38v38h38V60', 131, 48, 0], ['M55 17h38v38H62', 50, 55, 270]].map(([q, x, y, a], i) => `<path d="${q}" fill="none" stroke="${i === 1 ? '#fff' : k}" stroke-width="12" stroke-linecap="butt" stroke-linejoin="miter"/><path transform="translate(${x} ${y}) rotate(${a})" d="M0-10L16 13H-16z" fill="${i === 1 ? '#fff' : k}" stroke="${i === 1 ? '#fff' : k}" stroke-width="2" stroke-linejoin="miter"/>`).join(''),
+    retazos: () => [[0, 0, 2, 2, '#ff9c86', 4], [2, 0, 2, 1, '#8fd4ff', 2], [2, 1, 1, 3, '#c9b0ff', 3], [3, 1, 1, 2, '#ffe08a', 2], [0, 2, 2, 2, k, ''], [3, 3, 1, 1, '#fff', '']].map(([x, y, a, b, f, t]) => `<rect x="${x * 38}" y="${y * 38}" width="${a * 38 - 4}" height="${b * 38 - 4}" rx="3" fill="${f}"/>` + tx(x * 38 + a * 19 - 2, y * 38 + b * 19 + 6, t)).join('')
   };
   return `<svg class="art" viewBox="-2 -2 152 152" aria-hidden="true">${A[g]()}</svg>`;
 };
@@ -221,7 +221,7 @@ function wipe() {
   h.querySelector('.cta').onclick = settings; h.querySelector('.cta').focus();
   h.querySelector('#yes').onclick = () => { if (P) { P.over = true; P.api?.destroy?.(); P = null; } S = { ...blank(), ep: Date.now(), set: { ...S.set, ts: Date.now() } }; saveLocal(true); h.close(); cur = null; setHash(''); home(); show('home'); say('Progreso borrado'); $('#sum').textContent = 'Todo borrado. Partes de cero.'; };
 }
-$('#cfg').innerHTML = ico('cfg'); $('#cfg').onclick = settings;
+$('#cfg').innerHTML = ico('cfg'); $('#cfg').onclick = $('#cfg2').onclick = settings;
 function home() {
   applyMode(); buttons();
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7); let days = 0;
@@ -333,7 +333,7 @@ function finish(won, from, o) {
 function confetti() {
   if (calm()) return; const c = $('#fx'), x = c.getContext('2d'), D = devicePixelRatio || 1, W = c.width = innerWidth * D, H = c.height = innerHeight * D, col = ['#0c2326', '#fff', ...HUES.slice(0, 5)];
   const q = E.range(70).map(() => ({ x: W * (.5 + (Math.random() - .5) * .5), y: H * 1.02, u: (Math.random() - .5) * W * .0011, v: -H * (.0011 + Math.random() * .0011), s: (7 + Math.random() * 13) * D, r: Math.random() * 6, w: (Math.random() - .5) * .012, c: col[Math.random() * col.length | 0] })); let l = performance.now(), end = l + 2600;
-  (function f(t) { const dt = Math.min(40, Math.max(0, t - l)); l = t; x.clearRect(0, 0, W, H); if (t > end || view !== 'done') return x.clearRect(0, 0, W, H); for (const p of q) { p.v += H * .0000017 * dt; p.x += p.u * dt; p.y += p.v * dt; p.r += p.w * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.beginPath(); x.roundRect(-p.s / 2, -p.s / 2, p.s, p.s, p.s * .28); x.fill(); x.restore(); } requestAnimationFrame(f); })(l);
+  (function f(t) { const dt = Math.min(40, Math.max(0, t - l)); l = t; x.clearRect(0, 0, W, H); if (t > end || view !== 'done') return x.clearRect(0, 0, W, H); for (const p of q) { p.v += H * .0000017 * dt; p.x += p.u * dt; p.y += p.v * dt; p.r += p.w * dt; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.beginPath(); x.roundRect(-p.s / 2, -p.s / 2, p.s, p.s, p.s * .08); x.fill(); x.restore(); } requestAnimationFrame(f); })(l);
 }
 
 document.addEventListener('keydown', e => {

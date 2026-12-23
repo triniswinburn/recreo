@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un regalo de Navidad para ti</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a2a26">
+<meta name="description" content="Tócalo para abrirlo.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Un regalo de Navidad para ti">
+<meta property="og:description" content="Tócalo para abrirlo.">
+<meta property="og:image" content="https://triniswinburn.github.io/recreo/navidad/tarjeta.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
+<style>
+:root{--bg:#0a2a26;--ink:#fbf6ea;--on:#0c2326;--gold:#f6cf65;--out:cubic-bezier(.2,.85,.2,1)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100%;max-width:560px;margin:auto;padding:max(20px,3vh) 22px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,30px);text-align:center}
+h1{margin:0;font-weight:750;font-size:clamp(36px,10vw,56px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.intro,.msg{grid-area:1/1;transition:opacity .5s,transform .7s var(--out),visibility 0s .5s}
+.top,.low{display:grid;width:100%}
+.msg{opacity:0;visibility:hidden;transform:translateY(16px)}
+.open .msg{opacity:1;visibility:visible;transform:none;transition:opacity .8s 1.25s,transform .9s 1.25s var(--out),visibility 0s 1.25s}
+.open .intro{opacity:0;visibility:hidden;transform:translateY(-14px)}
+.intro .hint{font-size:20px;font-weight:600}
+/* Escena: --u es el lado de una ficha */
+#gift{--u:min(11.6vw,6.1vh,54px);position:relative;width:calc(var(--u)*7.4);height:calc(var(--u)*8.3);border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+#gift:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+.open #gift{cursor:default}
+.t{position:absolute;left:0;top:0;width:calc(var(--u)*.95);height:calc(var(--u)*.95);border-radius:2px;background:var(--c0);color:var(--on);transform:translate(calc(var(--u)*var(--x0)),calc(var(--u)*var(--y0)));transition:transform 1.15s var(--out),background .7s;transition-delay:calc(var(--i)*26ms);display:grid;place-items:center;font-size:calc(var(--u)*.5);font-weight:800;line-height:1}
+.t svg{width:62%;fill:currentColor}.t>*{opacity:0;transition:opacity .5s;transition-delay:calc(var(--i)*26ms + .5s)}
+.open .t{background:var(--c1);transform:translate(calc(var(--u)*var(--x1)),calc(var(--u)*var(--y1))) rotate(var(--r))}
+.open .t>*{opacity:1}
+.star{border-radius:0}
+.lid,.rib{position:absolute;transition:transform .9s cubic-bezier(.4,0,.2,1),opacity .55s .2s}
+.lid{left:calc(var(--u)*.42);top:calc(var(--u)*2.62);width:calc(var(--u)*6.52);height:calc(var(--u)*1.02);background:#e2473f;border-radius:3px;box-shadow:0 calc(var(--u)*.09) 0 #8f1f24}
+.lid::after,.rib{content:"";background:var(--gold)}.lid::after{position:absolute;left:calc(50% - var(--u)*.45);width:calc(var(--u)*.9);height:100%}
+.rib{left:calc(var(--u)*3.23);top:calc(var(--u)*3.72);width:calc(var(--u)*.9);height:calc(var(--u)*3.98);transform-origin:bottom}
+.bow{position:absolute;left:50%;bottom:98%;width:calc(var(--u)*3.6);transform:translateX(-50%);display:block}
+.open .lid{transform:translateY(-70vh) rotate(-16deg);opacity:0}.open .rib{transform:scaleY(0);opacity:0}
+#gift:not(:disabled):hover .lid{transform:translateY(calc(var(--u)*-.16)) rotate(-1.2deg)}
+.wait #gift{animation:nudge 3.2s 1.6s infinite}@keyframes nudge{0%,82%,100%{transform:none}86%{transform:rotate(-1.6deg)}90%{transform:rotate(1.6deg)}94%{transform:rotate(-.9deg)}}
+.msg p{font-size:19px;max-width:33ch;margin:0 auto}
+.msg a{display:flex;align-items:center;justify-content:center;min-height:60px;margin:22px auto 12px;max-width:340px;background:var(--gold);color:var(--on);font-weight:750;font-size:20px;text-decoration:none;border-radius:6px;transition:transform .25s,background .2s}
+.msg a:hover{background:#ffe08a;transform:translateY(-2px)}.msg a:active{transform:scale(.98)}
+.sign{font-weight:700}.msg small{display:block;font-size:15px;color:#b9d2ca}
+@media(max-height:700px){#gift{--u:min(10vw,4.9vh,54px)}h1{font-size:30px}.msg p{font-size:17px;line-height:1.4}.msg a{min-height:54px;margin:14px auto 8px}main{gap:12px;padding-block:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body class="wait">
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <div class="top">
+    <h1 class="intro" id="para">Un regalo para ti</h1>
+    <h1 class="msg" id="feliz" tabindex="-1" style="outline:0">Feliz Navidad</h1>
+  </div>
+  <button id="gift" aria-label="Abrir el regalo"><span id="tiles"></span><span class="rib"></span><span class="lid"><svg class="bow" viewBox="0 0 180 80" aria-hidden="true"><path d="M90 78L20 62 8 14 34 8z" fill="#d9ab36"/><path d="M90 78L34 8 66 20z" fill="#f6cf65"/><path d="M90 78l70-16 12-48-26-6z" fill="#d9ab36"/><path d="M90 78l56-70-32 12z" fill="#f6cf65"/><path d="M74 50h32v30H74z" fill="#ffe08a"/></svg></span></button>
+  <div class="low">
+    <p class="intro hint">Tócalo para abrirlo</p>
+    <div class="msg">
+      <p id="texto">Junté doce juegos en un solo lugar para que los disfrutes a tu ritmo. Parte por el nivel suave y sube cuando quieras.</p>
+      <a href="../">Empezar a jugar</a>
+      <p class="sign">Con cariño, Trini</p>
+      <small>Es gratis y funciona en el celular y el computador.</small>
+    </div>
+  </div>
+</main>
+<script>
+{
+  // El enlace dice para quién es: #mama o #hermana
+  const who = { mama: 'mamá', hermana: 'hermana' }[location.hash.slice(1).toLowerCase()], $ = s => document.querySelector(s);
+  if (who) { $('#para').textContent = `Un regalo para ti, ${who}`; $('#feliz').textContent = `Feliz Navidad, ${who}`; }
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, red = ['#c9352f', '#b92b2c', '#d43f37'], green = ['#2f8f5b', '#27804f', '#3a9e68'];
+  const heart = 'M12 21.500C7 17 2.500 13.300 2.500 8.500A5 5 0 0 1 12 6.500a5 5 0 0 1 9.500 2C21.500 13.300 17 17 12 21.500z', crown = 'M3 7l5 5 4-7 4 7 5-5-2 10H5zM5.500 18.500h13v2h-13z', flag = 'M6 3h2v18H6zM9 4l10 4.500L9 13z', up = 'M12 3l7 8h-5v10h-4V11H5z', star = 'M12 1l3.100 7.200 7.900.700-6 5.200 1.800 7.700L12 17.700l-6.800 4.100L7 14.100 1 8.900l7.900-.700z', spade = 'M12 2C9 6.500 3 9.500 3 14.200a4.300 4.300 0 0 0 7.800 2.400C10.700 19 9.800 20.500 8 22h8c-1.800-1.500-2.700-3-2.800-5.400a4.300 4.300 0 0 0 7.800-2.400C21 9.500 15 6.500 12 2z';
+  // Árbol: estrella, seis filas y tronco. Las fichas de color son los adornos
+  const deco = { 2: ['#ff9fc9', svg(crown)], 4: ['#ffd55e', '<span>5</span>'], 7: ['#74c9ff', '<span>1</span>'], 9: ['#fffdf6', '<span style="color:#c81e43">中</span>'], 11: ['#ff8577', svg(up)], 13: ['#c3a9ff', '<span style="font-size:.8em">×2</span>'], 15: ['#fffdf6', svg(heart).replace('<svg ', '<svg style="color:#c81e43" ')], 17: ['#cbe663', '<span>8</span>'], 19: ['#6fe0b0', svg(flag)], 21: ['#94a4ff', svg(spade)] };
+  const spots = [[3.2, 0]]; for (let r = 0; r < 6; r++) for (let c = 0; c <= r; c++) spots.push([3.2 - r / 2 + c, r + 1]); spots.push([2.7, 7], [3.7, 7]);
+  const box = spots.map((_, i) => [.7 + i % 6, 3.7 + Math.floor(i / 6)]), mix = box.map((_, i) => i).sort((a, b) => (a * 7 + 3) % 24 - (b * 7 + 3) % 24);
+  $('#tiles').innerHTML = spots.map(([x, y], i) => { const [a, b] = box[mix[i]], d = deco[i], c = i === 0 ? 'transparent' : i > 21 ? '#a9743f' : d ? d[0] : green[i % 3]; return `<span class="t${i ? '' : ' star'}" style="--x0:${a};--y0:${b};--x1:${x};--y1:${y};--i:${i};--r:0deg;--c0:${red[(a + b * 2 | 0) % 3]};--c1:${c}">${i === 0 ? `<svg viewBox="0 0 24 24" style="width:135%;color:#f6cf65"><path d="${star}"/></svg>` : d ? d[1] : ''}</span>`; }).join('');
+  const g = $('#gift');
+  g.onclick = () => {
+    document.body.className = 'open'; g.disabled = true; g.setAttribute('aria-label', 'Árbol de Navidad hecho con fichas de los juegos'); burst = 1;
+    try { const a = new (window.AudioContext || window.webkitAudioContext)(); a.resume(); [523, 659, 784, 1047, 1319].forEach((f, i) => { const t = a.currentTime + .15 + i * .14, o = a.createOscillator(), v = a.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.16, t + .01); v.gain.exponentialRampToValueAtTime(.0001, t + .9); o.connect(v).connect(a.destination); o.start(t); o.stop(t + 1); }); } catch {}
+    setTimeout(() => $('#feliz').focus({ preventScroll: true }), 1400);
+  };
+  // Nieve de cuadraditos
+  let burst = 0; const cv = $('#snow'), x = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let W, H, D, F = [];
+  const fit = () => { D = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * D; H = cv.height = innerHeight * D; F = Array.from({ length: Math.min(90, innerWidth / 8) }, () => ({ x: Math.random() * W, y: Math.random() * H, s: (1.5 + Math.random() * 3.5) * D, v: .012 + Math.random() * .03, p: Math.random() * 6 })); };
+  addEventListener('resize', fit); fit(); let l = 0;
+  (function f(t) { const dt = Math.min(50, t - l || 0); l = t; x.clearRect(0, 0, W, H); x.fillStyle = '#fbf6ea'; for (const q of F) { q.y += q.v * D * dt * (1 + burst * 2); q.x += Math.sin(t / 1400 + q.p) * .012 * dt * D; if (q.y > H) { q.y = -9; q.x = Math.random() * W; } x.globalAlpha = .12 + q.s / D / 11; x.fillRect(q.x, q.y, q.s, q.s); } burst *= .985; if (!still) requestAnimationFrame(f); })(0);
+}
+</script>
+</body>
+</html>

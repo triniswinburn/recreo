@@ -62,7 +62,7 @@ const GAMES = {
       const g = grid(ctx, n, n, 'sud', { tap: i => { sel = i; draw(); }, focus: i => { sel = i; draw(); } });
       g.cells.forEach((c, i) => { const [x, y] = xy(i, n); const bh = n === 6 ? 2 : 3, bx = x % 3, by = y % bh, M = (k, len) => len === 3 ? [[4, 0], [2, 2], [0, 4]][k] : [[3, 1], [1, 3]][k], [ml, mr] = M(bx, 3), [mt, mb] = M(by, bh);
         Object.entries({ ml, mr, mt, mb }).forEach(([k, v]) => c.style.setProperty('--' + k, v + 'px'));
-        if (bx !== 1 && (by === 0 || by === bh - 1)) c.style[`border${by ? 'Bottom' : 'Top'}${bx ? 'Right' : 'Left'}Radius`] = '30%';
+        if (bx !== 1 && (by === 0 || by === bh - 1)) c.style[`border${by ? 'Bottom' : 'Top'}${bx ? 'Right' : 'Left'}Radius`] = '10%';
         if (p.q[i]) c.classList.add('given'); else c.classList.add('mine'); });
       const pad = $h('div', 'pad'); pad.style.setProperty('--n', n);
       const keys = E.range(n).map(k => { const b = $h('button', '', k + 1); b.onclick = () => put(k + 1); pad.append(b); return b; });
@@ -211,7 +211,7 @@ const GAMES = {
       }
       function end() { over = true; V().cur = null; draw(); if (goal) ctx.lose({ m: V().lines, text: `Llegaste a ${V().lines} de ${goal} filas` }); else ctx.win(b, { score: V().score }); }
       function piece(c, k, s, ox, oy, r = 0) { c.fillStyle = pal[k]; for (const [a, f] of E.cellsOf(k, r)) block(c, ox + a * s, oy + f * s, s); }
-      function block(c, X, Y, s) { const m = s * .05; c.beginPath(); c.roundRect(X + m, Y + m, s - 2 * m, s - 2 * m, s * .24); c.fill(); }
+      function block(c, X, Y, s) { const m = s * .05; c.beginPath(); c.roundRect(X + m, Y + m, s - 2 * m, s - 2 * m, s * .08); c.fill(); }
       function mini(cv, ks) { const s = 11, D = devicePixelRatio || 1, w = Math.max(46, ks.length * 46); cv.width = w * D; cv.height = 40 * D; cv.style.width = w + 'px'; const c = cv.getContext('2d'); c.scale(D, D); ks.forEach((k, i) => { if (k < 0) return; const cs = E.cellsOf(k, 0), mx = Math.max(...cs.map(q => q[0])) + 1, my = Math.min(...cs.map(q => q[1])), My = Math.max(...cs.map(q => q[1])) + 1; c.globalAlpha = i ? .6 : 1; piece(c, k, s, i * 46 + (46 - mx * s) / 2, 20 - (my + My) * s / 2); }); }
       function side() { const v = V(); mini(hc, [v.held]); mini(nc, v.q.slice(0, 3)); hb.setAttribute('aria-label', v.held < 0 ? 'Guardar pieza' : 'Cambiar por la pieza guardada'); num.textContent = goal ? `${Math.min(v.lines, goal)}/${goal}` : v.score; lab.textContent = goal ? 'filas' : 'puntos'; b.setAttribute('aria-label', `Tablero de bloques, ${v.lines} filas limpias`); }
       function draw() {
@@ -226,7 +226,7 @@ const GAMES = {
         }
         const c = v.cur; if (!c) return;
         const gy = ghost(); x.strokeStyle = pal[c.k]; x.lineWidth = Math.max(2, s * .08);
-        for (const [a, f] of E.cellsOf(c.k, c.r)) { x.beginPath(); x.roundRect((c.x + a + .1) * s, (gy + f - 2 + .1) * s, s * .8, s * .8, s * .2); x.stroke(); }
+        for (const [a, f] of E.cellsOf(c.k, c.r)) { x.beginPath(); x.roundRect((c.x + a + .1) * s, (gy + f - 2 + .1) * s, s * .8, s * .8, s * .06); x.stroke(); }
         piece(x, c.k, s, vx * s, (vy - 2) * s, c.r);
       }
       function loop(t) {

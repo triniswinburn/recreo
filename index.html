@@ -10,7 +10,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c2326'/%3E%3Crect x='6' y='6' width='9' height='9' rx='3' fill='%23ffd55e'/%3E%3Crect x='17' y='6' width='9' height='9' rx='3' fill='%23ff9fc9'/%3E%3Crect x='6' y='17' width='9' height='9' rx='3' fill='%2374c9ff'/%3E%3Crect x='17' y='17' width='9' height='9' rx='3' fill='%236fe0b0'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="home" class="view">
@@ -21,7 +21,11 @@
   </header>
   <section class="mix" aria-labelledby="mixT"><h2 id="mixT">Mezcla de hoy</h2><div id="mix"></div></section>
   <section class="bento" id="bento" aria-label="Juegos"></section>
-  <footer><span id="sum"></span><button id="cred">Créditos</button><span id="sync"></span></footer>
+  <footer>
+    <div class="who"><strong>Recreo</strong><span id="sum"></span></div>
+    <nav aria-label="Más"><button id="cred" type="button">Créditos</button><button id="cfg2" type="button">Ajustes</button></nav>
+    <div class="fine"><span>Juegos inspirados en clásicos, ninguno es creación propia.</span><span id="sync"></span></div>
+  </footer>
 </main>
 <main id="setup" class="view" hidden></main>
 <main id="play" class="view" hidden></main>
@@ -30,10 +34,10 @@
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="live" class="sr" aria-live="polite"></div>
 <dialog id="help" aria-labelledby="helpT"></dialog>
-<script src="bank.js"></script>
-<script src="engine.js"></script>
-<script src="games.js"></script>
-<script src="cards.js"></script>
-<script src="app.js"></script>
+<script src="bank.js?v=4"></script>
+<script src="engine.js?v=4"></script>
+<script src="games.js?v=4"></script>
+<script src="cards.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
