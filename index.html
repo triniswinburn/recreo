@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Recreo</title>
+<meta name="description" content="Doce juegos mentales en español, con siete dificultades y récords propios.">
+<meta property="og:title" content="Recreo">
+<meta property="og:description" content="Doce juegos mentales en español, con siete dificultades y récords propios.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c2326'/%3E%3Crect x='6' y='6' width='9' height='9' rx='3' fill='%23ffd55e'/%3E%3Crect x='17' y='6' width='9' height='9' rx='3' fill='%23ff9fc9'/%3E%3Crect x='6' y='17' width='9' height='9' rx='3' fill='%2374c9ff'/%3E%3Crect x='17' y='17' width='9' height='9' rx='3' fill='%236fe0b0'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" class="view">
+  <header class="top">
+    <h1>Recreo</h1>
+    <div class="week" id="week"></div>
+    <div class="acts"><button class="ic" id="sound"></button><button class="ic" id="mode"></button><button class="ic" id="cfg" aria-label="Ajustes"></button></div>
+  </header>
+  <section class="mix" aria-labelledby="mixT"><h2 id="mixT">Mezcla de hoy</h2><div id="mix"></div></section>
+  <section class="bento" id="bento" aria-label="Juegos"></section>
+  <footer><span id="sum"></span><span id="sync"></span></footer>
+</main>
+<main id="setup" class="view" hidden></main>
+<main id="play" class="view" hidden></main>
+<main id="done" class="view" hidden></main>
+<div id="flood" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="live" class="sr" aria-live="polite"></div>
+<dialog id="help" aria-labelledby="helpT"></dialog>
+<script src="bank.js"></script>
+<script src="engine.js"></script>
+<script src="games.js"></script>
+<script src="cards.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
