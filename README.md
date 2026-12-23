@@ -3,7 +3,7 @@
 Doce juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos y Mahjong.
 
 - Siete dificultades por juego, de Suave a Leyenda
-- Récords y rangos propios, y una mezcla de tres juegos por día
+- Récords y rangos propios
 - Tema claro y oscuro, más contraste, menos movimiento y control por teclado
 
 ## Cómo correrlo

@@ -55,11 +55,6 @@ function advise(g) {
 }
 const points = g => (S.g[g] || []).reduce((s, x, d) => s + (x ? x.w * (d === 4 ? 4 : LADDER.indexOf(d) + 1) : 0), 0);
 const rank = g => { const p = points(g); let n = 1, base = 0; while (p >= base + n * 3) { base += n * 3; n++; } return { n, v: (p - base) / (n * 3), left: n * 3 - (p - base) }; };
-function mixToday() {
-  const r = E.rng('mezcla' + dayKey()), by = k => ORDER.filter(g => GAMES[g].kind === k), one = a => a[E.ri(r, a.length)];
-  return E.shuffle(r, [one(by('numeros')), one(by('logica')), one(by('espacio'))]);
-}
-
 /* ---------- Sonido ---------- */
 /* Dos métodos. 'web': Web Audio. 'wav': archivos cortos en elementos <audio>.
    En iPhone, Web Audio se calla con el interruptor lateral; mantener un <audio> mudo sonando lo evita.
@@ -102,16 +97,16 @@ function snd(n, vol = .08) {
 }
 const setHow = h => { hush(); how = h; pool.length = 0; try { localStorage.setItem('recreo-audio', h); } catch {} };
 function testSound(tried = []) {
-  const h = $('#help'); h.onchange = null; tried = [...tried, how];
+  tried = [...tried, how];
   const tune = () => [0, 4, 7, 9].forEach((n, i) => setTimeout(() => snd(n, .16), 60 + i * 230));
-  h.innerHTML = `<h2 id="helpT">Probar sonido</h2><p style="font-size:17px;color:inherit">Sube el volumen con los botones del equipo. Deberías oír cuatro notas.</p><div class="btns"><button class="cta" id="yes">Lo escuché</button><button class="ghost" id="no">No se oye</button><button class="ghost" id="re">Repetir</button></div>`;
+  const h = panel('Probar sonido', `<p>${tried.length > 1 ? 'Cambié a otro método de audio.' : 'Sube el volumen.'} ¿Oyes cuatro notas? <button class="lk in" id="re">Repetir</button></p><div class="duo"><button id="no">No se oye</button><button class="cta" id="yes">Sí, se oye</button></div>`);
   tune(); $('#re').onclick = tune; $('#yes').onclick = settings;
-  $('#no').onclick = e => {
+  $('#no').onclick = () => {
     const next = ['web', 'wav'].find(m => !tried.includes(m));
-    if (next) { setHow(next); wake({ type: 'click' }); testSound(tried); $('#help p').textContent = 'Cambié a otro método de audio. ¿Se oyen ahora las cuatro notas?'; return; }
-    h.innerHTML = `<h2 id="helpT">Sigue sin sonar</h2><ul><li>Revisa que el volumen esté arriba mientras suenan las notas.</li><li>Revisa que no haya audífonos o un parlante Bluetooth conectado.</li><li>Abre Recreo directo en Safari, fuera de otras apps.</li></ul><p>Si nada funciona, comparte este código con quien te pasó el juego:</p><p id="diag" style="font-size:16px;color:inherit;user-select:text;-webkit-user-select:text"></p><button class="cta">Listo</button>`;
+    if (next) { setHow(next); wake({ type: 'click' }); return testSound(tried); }
+    panel('Sigue sin sonar', `<ul><li>Revisa que el volumen esté arriba.</li><li>Desconecta audífonos o parlantes Bluetooth.</li><li>Abre Recreo directo en Safari.</li></ul><p class="tiny">Si nada funciona, comparte este código:<br><span id="diag" style="user-select:text;-webkit-user-select:text"></span></p><div class="duo"><button class="cta" id="ok">Listo</button></div>`);
     $('#diag').textContent = [IOS ? 'ios' : 'otro', (navigator.userAgent.match(/OS (\d+_\d+)/) || [])[1] || '', /Safari/.test(navigator.userAgent) ? 'safari' : 'app', 'web:' + (ac ? ac.state + (ac.currentTime > 0 ? '+' : '0') : 'no'), 'sesion:' + (navigator.audioSession?.type || 'no'), 'mudo:' + (quiet ? quiet.paused ? 'pausado' : 'ok' : 'no'), 'error:' + (audioErr || 'no')].join(' / ');
-    h.querySelector('.cta').onclick = settings;
+    $('#ok').onclick = settings;
   };
 }
 
@@ -170,6 +165,7 @@ const art = g => {
   return `<svg class="art" viewBox="-2 -2 152 152" aria-hidden="true">${A[g]()}</svg>`;
 };
 const I = {
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/>', bulb: '<path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.7.600-1 1.300-1 2h-5c0-.7-.3-1.400-1-2z"/>', redo: '<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>', help: '<path d="M9 9a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 1.900M12 17.500v.01"/><circle cx="12" cy="12" r="9.500"/>',
   son: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', soff: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
   cfg: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',
@@ -185,60 +181,48 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard' };
+const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
-  const h = $('#help'); h.onchange = null; h.style.setProperty('--a', '#6fe0b0');
-  h.innerHTML = `<h2 id="helpT">Créditos</h2><p style="font-size:17px;color:inherit;margin-bottom:14px">Ninguno de estos juegos es de mi creación. Recreo es un homenaje personal, con diseño propio.</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>Inspirado en ${CREDIT[g][0]}. ${CREDIT[g][1]}</dd></div>`).join('')}</dl><p>Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.</p><p style="margin-top:8px">El código y el diseño visual de Recreo son © 2026 triniswinburn. Todos los derechos reservados.</p><button class="cta">Listo</button>`;
-  h.querySelector('.cta').onclick = () => h.close(); h.showModal(); h.scrollTop = 0;
+  panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
 }
 $('#cred').onclick = credits;
 
 /* ---------- Inicio ---------- */
 const isDark = () => (root.style.colorScheme || root.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
 function applyMode() { root.style.colorScheme = S.set.mode || ''; root.classList.toggle('hc', S.set.hc ?? matchMedia('(prefers-contrast:more)').matches); root.classList.toggle('calm', !!S.set.calm); }
-function buttons() {
-  $('#sound').innerHTML = ico(S.set.snd ? 'son' : 'soff'); $('#sound').setAttribute('aria-label', S.set.snd ? 'Silenciar' : 'Activar sonido');
-  $('#mode').innerHTML = ico(isDark() ? 'sun' : 'moon'); $('#mode').setAttribute('aria-label', isDark() ? 'Usar tema claro' : 'Usar tema oscuro');
-}
-$('#sound').onclick = () => { S.set.snd = !S.set.snd; S.set.ts = Date.now(); buttons(); if (S.set.snd) { wake({ type: 'click' }); snd(5); } else hush(); saveLocal(); };
-$('#mode').onclick = () => {
-  const el = $('#mode'), dark = isDark(), f = () => { S.set.mode = dark ? 'light' : 'dark'; S.set.ts = Date.now(); applyMode(); buttons(); saveLocal(); };
-  if (!document.startViewTransition || calm()) return f();
-  const a = circle(el), b = circle(el, 1);
-  document.startViewTransition(f).ready.then(() => root.animate({ clipPath: [a, b] }, { duration: 650, easing: 'cubic-bezier(.65,0,.15,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-};
 function settings() {
-  const h = $('#help'), on = { snd: S.set.snd, hc: root.classList.contains('hc'), calm: calm(), clock: S.set.clock }, c = P && GAMES[P.g].color || '#6fe0b0'; h.style.setProperty('--a', c);
-  const sw = (k, n, d) => `<label class="sw"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" role="switch" id="s-${k}" ${on[k] ? 'checked' : ''}></label>`;
-  h.innerHTML = `<h2 id="helpT">Ajustes</h2><fieldset class="seg"><legend>Tema</legend>${[['', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([v, n]) => `<label><input type="radio" name="tema" value="${v}" ${(S.set.mode || '') === v ? 'checked' : ''}><span>${n}</span></label>`).join('')}</fieldset>${sw('hc', 'Más contraste', 'Bordes y textos más marcados')}${sw('calm', 'Menos movimiento', 'Sin transiciones ni confeti')}${sw('snd', 'Sonido', 'Notas suaves al jugar')}<button class="try" id="try">Probar sonido</button>${sw('clock', 'Mostrar el tiempo', 'Se mide igual aunque lo ocultes')}<button class="cta">Listo</button><button class="wipe" id="wipe">Borrar todo mi progreso</button>`;
+  const on = { snd: S.set.snd, hc: root.classList.contains('hc'), calm: calm(), clock: S.set.clock };
+  const sw = (k, n, extra = '') => `<div class="sw"><label for="s-${k}">${n}</label>${extra}<input type="checkbox" role="switch" id="s-${k}" ${on[k] ? 'checked' : ''}></div>`;
+  const h = panel('Ajustes', `<fieldset class="seg"><legend class="sr">Tema</legend>${[['', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([v, n]) => `<label><input type="radio" name="tema" value="${v}" ${(S.set.mode || '') === v ? 'checked' : ''}><span>${n}</span></label>`).join('')}</fieldset>${sw('snd', 'Sonido', '<button class="lk" id="try">Probar</button>')}${sw('clock', 'Mostrar tiempo')}${sw('hc', 'Más contraste')}${sw('calm', 'Menos movimiento')}<button class="lk wipe" id="wipe">Borrar mi progreso</button>`);
   h.querySelector('#wipe').onclick = wipe;
-  h.querySelector('#try').onclick = () => { if (!S.set.snd) { S.set.snd = true; S.set.ts = Date.now(); buttons(); saveLocal(); } wake({ type: 'click' }); testSound(); };
-  h.onchange = e => { const t = e.target; if (t.name === 'tema') S.set.mode = t.value; else S.set[t.id.slice(2)] = t.checked; S.set.ts = Date.now(); applyMode(); buttons(); tick(); saveLocal(); if (t.id === 's-snd') { if (t.checked) { wake({ type: 'click' }); setTimeout(() => [4, 7, 9].forEach((n, i) => setTimeout(() => snd(n, .1), i * 110)), 120); } else hush(); } };
-  h.querySelector('.cta').onclick = () => h.close(); if (!h.open) h.showModal();
+  h.querySelector('#try').onclick = () => { if (!S.set.snd) { S.set.snd = true; S.set.ts = Date.now(); saveLocal(); } wake({ type: 'click' }); testSound(); };
+  h.onchange = e => { const t = e.target; if (t.name === 'tema') S.set.mode = t.value; else S.set[t.id.slice(2)] = t.checked; S.set.ts = Date.now(); applyMode(); tick(); saveLocal(); if (t.id === 's-snd') { if (t.checked) { wake({ type: 'click' }); setTimeout(() => [4, 7, 9].forEach((n, i) => setTimeout(() => snd(n, .1), i * 110)), 120); } else hush(); } };
 }
 function wipe() {
-  const h = $('#help'); h.onchange = null;
-  h.innerHTML = `<h2 id="helpT">¿Borrar todo?</h2><p style="font-size:17px;color:inherit">Se eliminan niveles, récords, rangos, partidas a medias y días jugados en este equipo. No se puede deshacer. Tus ajustes se mantienen.</p><div class="btns"><button class="cta">Cancelar</button><button class="ghost" id="yes">Borrar todo</button></div>`;
-  h.querySelector('.cta').onclick = settings; h.querySelector('.cta').focus();
+  const h = panel('¿Borrar tu progreso?', `<p>Se eliminan niveles, récords y partidas a medias en este equipo. No se puede deshacer.</p><div class="duo"><button id="yes" class="danger">Borrar</button><button class="cta" id="no">Cancelar</button></div>`);
+  h.querySelector('#no').onclick = settings; h.querySelector('#no').focus();
   h.querySelector('#yes').onclick = () => { if (P) { P.over = true; P.api?.destroy?.(); P = null; } S = { ...blank(), ep: Date.now(), set: { ...S.set, ts: Date.now() } }; saveLocal(true); h.close(); cur = null; setHash(''); home(); show('home'); say('Progreso borrado'); $('#sum').textContent = 'Todo borrado. Partes de cero.'; };
 }
-$('#cfg').innerHTML = ico('cfg'); $('#cfg').onclick = $('#cfg2').onclick = settings;
+$('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = $('#cfg2').onclick = settings;
+const BRIEF = {
+  reinas: 'Una reina por fila, columna y color', sudoku: 'Completa la grilla sin repetir números', trazo: 'Une los números con una sola línea', bloques: 'Encaja las piezas y limpia filas',
+  flechas: 'Saca las flechas sin que choquen', suma: 'Junta iguales hasta dejar una ficha', conecta: 'Une los colores sin cruzar líneas', solitario: 'Ordena los palos del as al rey',
+  buscaminas: 'Despeja el campo y evita las minas', piramide: 'Saca parejas de cartas que sumen 13', retazos: 'Cubre la grilla con rectángulos', mahjong: 'Empareja fichas iguales y libres'
+};
 function home() {
-  applyMode(); buttons();
+  applyMode();
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7); let days = 0;
-  $('#week').innerHTML = [...'LMMJVSD'].map((l, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); const y = S.days[dayKey(d)]; days += y ? 1 : 0; return `<span class="${y ? 'y' : ''} ${dayKey(d) === dayKey() ? 't' : ''}">${l}</span>`; }).join('');
-  $('#week').setAttribute('role', 'img'); $('#week').setAttribute('aria-label', `Jugaste ${days} ${days === 1 ? 'día' : 'días'} esta semana`);
-  const mx = mixToday(), ok = S.mix[dayKey()] || [];
-  $('#mixT').textContent = mx.every(g => ok.includes(g)) ? 'Mezcla de hoy, completa' : 'Mezcla de hoy';
-  $('#mix').innerHTML = mx.map(g => `<button class="chip ${ok.includes(g) ? 'ok' : ''}" data-g="${g}" style="--a:${GAMES[g].color}" ${ok.includes(g) ? `aria-label="${GAMES[g].name}, resuelto hoy"` : ''}><i></i>${GAMES[g].name}</button>`).join('');
+  for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); if (S.days[dayKey(d)]) days++; }
   const live = g => S.saved[g] && !S.saved[g].x;
   $('#bento').innerHTML = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))].map((g, i) => {
-    const d = advise(g), lv = live(g) ? `${lvName(g, S.saved[g].d)}, ${mmss(S.saved[g].t)}` : points(g) ? `Rango ${rank(g).n}` : 'Sin estrenar';
-    return `<button class="tile" data-g="${g}" style="--a:${GAMES[g].color};--i:${i}"><b>${GAMES[g].name}</b><span>${lv}</span>${art(g)}${live(g) ? '<span class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg><span class="sr">Continuar</span></span>' : ''}</button>`;
+    const st = live(g) ? `<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg><span><span class="sr">Continuar en </span>${lvName(g, S.saved[g].d)}<br>${mmss(S.saved[g].t)}</span>` : points(g) ? `<span>Rango ${rank(g).n}</span>` : '<span>Nuevo</span>';
+    return `<button class="tile" data-g="${g}" style="--a:${GAMES[g].color};--i:${i}"><b>${GAMES[g].name}</b><span class="ds">${BRIEF[g]}</span>${art(g)}<span class="st">${st}</span></button>`;
   }).join('');
   let won = 0; for (const g in S.g) S.g[g].forEach(x => won += x?.w || 0);
-  $('#sum').textContent = won ? `${won} ${won === 1 ? 'partida resuelta' : 'partidas resueltas'}, ${days} ${days === 1 ? 'día' : 'días'} esta semana` : 'Elige un juego y parte por el nivel suave.';
+  $('#sum').textContent = won ? `${won} ${won === 1 ? 'partida resuelta' : 'partidas resueltas'}, jugaste ${days} ${days === 1 ? 'día' : 'días'} esta semana` : 'Elige un juego y parte por el nivel suave.';
 }
-for (const id of ['#bento', '#mix']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toSetup(b.dataset.g, b); });
+$('#bento').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toSetup(b.dataset.g, b); });
 
 /* ---------- Dificultad ---------- */
 function bars(g, d) {
@@ -248,7 +232,7 @@ function bars(g, d) {
 }
 function setup(g) {
   const m = GAMES[g], el = $('#setup'), sv = S.saved[g] && !S.saved[g].x ? S.saved[g] : null, adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
-  el.innerHTML = `<div class="wrap"><div class="bar"><button class="ic" id="bk" aria-label="Volver al inicio">${ico('back')}</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p>${art(g)}</div><div class="in">
+  el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p>${art(g)}</div><div class="in">
   <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
   <div id="hs" style="--i:1"></div><div class="btns" style="--i:2"><button class="cta" id="go"></button></div></div></div></div>`;
   const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? `Continuar en ${mmss(sv.t)}` : picked === 4 ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
@@ -263,7 +247,7 @@ function start(g, d, resume) {
   P = { g, d, id: Math.random(), t: ok ? sv.t : 0, h: ok ? sv.h : 0, hist: ok ? sv.hist || [] : [], over: false, asking: false, paused: false, seen: performance.now(), lvl: x.w + 1 };
   const p = ok ? sv.p : m.make(E.rng(`${g}-${d}-${x.w + 1}-${x.k}${g === 'bloques' ? '-' + Date.now() : ''}`), d, x.w + x.k);
   const el = $('#play'); el.style.setProperty('--a', m.color);
-  el.innerHTML = `<header class="head"><button class="ic" id="bk" aria-label="Salir, la partida queda guardada">${ico('back')}</button><h1>${m.name}<small>${lvName(g, d)}${d !== 4 ? `, nivel ${P.lvl}` : ''}</small></h1><button id="clock" aria-label="Mostrar u ocultar el tiempo"></button><button class="ic" id="how" aria-label="Cómo se juega">${ico('help')}</button></header><div class="stage"><div class="board"></div></div><div class="side"><div id="msg" role="status"></div><div id="ctl"></div><div class="tools" id="tools"></div></div>`;
+  el.innerHTML = `<header class="head"><button class="ic" id="bk" aria-label="Salir, la partida queda guardada">${ico('back')}</button><h1>${m.name}<small>${lvName(g, d)}${d !== 4 ? `, nivel ${P.lvl}` : ''}</small></h1><button id="clock" aria-label="Mostrar u ocultar el tiempo"></button><button class="tx" id="how">Ayuda</button></header><div class="stage"><div class="board"></div></div><div class="side"><div id="msg" role="status"></div><div id="ctl"></div><div class="tools" id="tools"></div></div>`;
   $('#ctl').style.cssText = 'display:grid;gap:10px';
   const me = P, msg = $('#msg'), alive = f => (...a) => P === me && f(...a); let base = '', mt;
   me.ctx = {
@@ -300,7 +284,10 @@ function count() { const n = performance.now(); if (P && !P.over && !P.paused &&
 function tick() { if (!P) return; count(); const c = $('#clock'); if (c) { const t = mmss(Math.floor(P.t)); c.textContent = S.set.clock ? t : 'Tiempo'; c.setAttribute('aria-label', S.set.clock ? `Tiempo ${t}, ocultar` : 'Tiempo oculto, mostrar'); } }
 setInterval(tick, 500);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (P) { const n = performance.now(); if (!P.over && !P.paused) P.t += Math.min(1.5, (n - P.seen) / 1000); P.seen = n; store(); if (P.pause && !P.paused && !P.over) P.pause.click(); } push(); } else if (P) P.seen = performance.now(); });
-function howTo(g) { const h = $('#help'), m = GAMES[g]; h.style.setProperty('--a', m.color); h.innerHTML = `<h2 id="helpT">${m.name}</h2><ul>${m.how.map(x => `<li>${x}</li>`).join('')}</ul><p style="margin-bottom:6px">Inspirado en ${CREDIT[g][0]}. ${CREDIT[g][1]} No es una creación propia.</p><p>${g === 'bloques' ? 'La partida se guarda si sales.' : 'Las pistas son libres. Solo las partidas sin ayuda cuentan como récord.'}</p><div class="btns"><button class="cta">Listo</button><button class="ghost" id="hc">Ajustes</button></div>`; h.onchange = null; h.querySelector('.cta').onclick = () => h.close(); h.querySelector('#hc').onclick = settings; h.showModal(); }
+function howTo(g) {
+  const m = GAMES[g], h = panel(m.name, `<ul>${m.how.map(x => `<li>${x}</li>`).join('')}</ul><p class="tiny">${g === 'bloques' ? 'La partida se guarda si sales.' : 'Las pistas son libres. El récord cuenta solo sin ayuda.'} Inspirado en ${CREDIT[g][0]}.</p><div class="duo"><button id="oth">Ajustes</button><button class="cta" id="ok">Jugar</button></div>`);
+  h.querySelector('#ok').onclick = () => h.close(); h.querySelector('#oth').onclick = settings; h.querySelector('#ok').focus();
+}
 $('#help').addEventListener('click', e => { if (e.target === $('#help')) $('#help').close(); });
 $('#help').addEventListener('close', () => { if (P) { P.seen = performance.now(); if (view === 'play') focusBoard(); } });
 
@@ -308,7 +295,7 @@ function record(w, o = {}) { const x = st(P.g, P.d); x.r.push({ t: Date.now(), s
 function finish(won, from, o) {
   count(); const me = P; me.over = true; const { g, d } = me, x = st(g, d), before = { ...x, r: x.r.slice() }, rk = rank(g), t = Math.round(me.t), adv0 = advise(g);
   record(won ? 1 : 0, o); if (o.m) x.m = Math.max(x.m, o.m);
-  if (won) { x.w++; if (!me.h && (!x.b || t < x.b) && d !== 4) x.b = t; if (o.score) x.s = Math.max(x.s, o.score); if (mixToday().includes(g)) { const k = dayKey(); S.mix[k] = [...new Set([...(S.mix[k] || []), g])]; } }
+  if (won) { x.w++; if (!me.h && (!x.b || t < x.b) && d !== 4) x.b = t; if (o.score) x.s = Math.max(x.s, o.score); }
   S.saved[g] = { x: 1, ts: Date.now() }; saveLocal(true);
   if (won) [0, 2, 4, 5, 7, 9].forEach((n, i) => setTimeout(() => snd(n, .1), i * 75)); else snd(-5, .1);
   const past = before.r.filter(q => q.w && !q.h), avg = past.length > 1 ? past.reduce((s, q) => s + q.s, 0) / past.length : 0, L = lvName(g, d).toLowerCase(), adv = advise(g);
@@ -324,10 +311,10 @@ function finish(won, from, o) {
   const up = won && d !== 4 && adv !== adv0 && LADDER.indexOf(adv) > LADDER.indexOf(d); if (up) s += ` Llevas tres seguidas sin ayuda: ${LV[adv].toLowerCase()} ya está a tu alcance.`;
   setTimeout(async () => {
     if (P !== me) return; const job = ++floodJob, end = await sweep(GAMES[g].color, circle(from), circle(from, 1), 700); if (job !== floodJob) return;
-    const r2 = rank(g), nd = up ? adv : d, el = $('#done'), mix = mixToday(), rest = won && mix.includes(g) && mix.find(k => !(S.mix[dayKey()] || []).includes(k)); el.style.setProperty('--a', GAMES[g].color);
-    el.innerHTML = `<div class="wrap"><div class="bar"><button class="ic" id="bk" aria-label="Volver al inicio">${ico('back')}</button></div><div class="fin in"><div class="big">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button>${rest ? `<button class="ghost" id="rs">Seguir con ${GAMES[rest].name}</button>` : ''}</div></div></div>`;
+    const r2 = rank(g), nd = up ? adv : d, el = $('#done'); el.style.setProperty('--a', GAMES[g].color);
+    el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button></div><div class="fin in"><div class="big">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
     leave(); show('done'); setHash(g + '-fin'); end(); if (won) confetti(from); requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector('.rank i')?.style.setProperty('--v', Math.max(.02, r2.v)))); el.querySelector('h1').focus({ preventScroll: true }); say(`${h}. ${s}`);
-    el.querySelector('#bk').onclick = toHome; $('#nx').onclick = () => toPlay(g, nd); if (rest) $('#rs').onclick = e => toSetup(rest, e.target);
+    el.querySelector('#bk').onclick = toHome; $('#nx').onclick = () => toPlay(g, nd);
   }, won ? (calm() ? 100 : 420) : 700);
 }
 function confetti() {
