@@ -204,7 +204,7 @@ function wipe() {
   h.querySelector('#no').onclick = settings; h.querySelector('#no').focus();
   h.querySelector('#yes').onclick = () => { if (P) { P.over = true; P.api?.destroy?.(); P = null; } S = { ...blank(), ep: Date.now(), set: { ...S.set, ts: Date.now() } }; saveLocal(true); h.close(); cur = null; setHash(''); home(); show('home'); say('Progreso borrado'); $('#sum').textContent = 'Todo borrado. Partes de cero.'; };
 }
-$('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = $('#cfg2').onclick = settings;
+$('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = settings;
 const BRIEF = {
   reinas: 'Una reina por fila, columna y color', sudoku: 'Completa la grilla sin repetir números', trazo: 'Une los números con una sola línea', bloques: 'Encaja las piezas y limpia filas',
   flechas: 'Saca las flechas sin que choquen', suma: 'Junta iguales hasta dejar una ficha', conecta: 'Une los colores sin cruzar líneas', solitario: 'Ordena los palos del as al rey',
