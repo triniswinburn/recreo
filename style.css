@@ -49,6 +49,9 @@ svg{display:block}
 @media(prefers-color-scheme:dark){.tile:hover{box-shadow:0 14px 50px -14px var(--a)}}
 footer{display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap;padding-top:16px;color:var(--soft);font-size:15px}
 #sync{margin-left:auto}
+#cred{min-height:44px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.hero .by{font-size:15px;font-weight:600;margin-top:8px}
+.cred{margin:0 0 14px}.cred div{padding:9px 0;border-top:1px solid var(--cell2)}.cred dt{font-weight:700}.cred dd{margin:0;font-size:15px}
 
 /* Elegir dificultad */
 #setup,#done{background:var(--a);color:var(--on);position:relative;overflow:clip}

@@ -23,3 +23,23 @@ El progreso se guarda solo en el navegador de cada persona.
 | `games.js`, `cards.js` | Interfaz de cada juego |
 | `app.js` | Inicio, niveles, progreso, sonido y transiciones |
 | `style.css` | Estilos |
+
+## Créditos
+
+Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con diseño propio.
+
+| Juego | Inspirado en |
+| --- | --- |
+| Bloques | Tetris, creado por Alekséi Pázhitnov |
+| Reinas | Queens, de LinkedIn, de la familia Star Battle |
+| Trazo | Zip, de LinkedIn |
+| Suma | Sumbreak, de LinkedIn |
+| Retazos | Patches, de LinkedIn, emparentado con Shikaku, de Nikoli |
+| Sudoku | Puzle clásico, atribuido a Howard Garns y popularizado por Nikoli |
+| Flechas | Juegos de despejar flechas, como Arrows: Puzzle Escape |
+| Conecta | Juegos de unir puntos, como Flow Free, de la familia Numberlink |
+| Buscaminas | Juego clásico, popularizado por Microsoft |
+| Solitario y Pirámide | Solitarios tradicionales de naipes |
+| Mahjong | Mahjong solitario, creado por Brodie Lockard y popularizado como Shanghai |
+
+Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.

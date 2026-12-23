@@ -177,6 +177,21 @@ const I = {
 };
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
+/* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
+const CREDIT = {
+  reinas: ['Queens, de LinkedIn', 'De la familia de puzles Star Battle.'], sudoku: ['Sudoku', 'Puzle clásico. Su versión moderna se atribuye a Howard Garns y la popularizó Nikoli.'],
+  trazo: ['Zip, de LinkedIn', ''], bloques: ['Tetris', 'Creado por Alekséi Pázhitnov.'], flechas: ['los juegos de despejar flechas', 'Como Arrows: Puzzle Escape.'],
+  suma: ['Sumbreak, de LinkedIn', ''], conecta: ['los juegos de unir puntos', 'Como Flow Free, de la familia Numberlink.'], solitario: ['Klondike', 'Solitario tradicional de naipes.'],
+  buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
+  mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
+};
+function credits() {
+  const h = $('#help'); h.onchange = null; h.style.setProperty('--a', '#6fe0b0');
+  h.innerHTML = `<h2 id="helpT">Créditos</h2><p style="font-size:17px;color:inherit;margin-bottom:14px">Ninguno de estos juegos es de mi creación. Recreo es un homenaje personal, con diseño propio.</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>Inspirado en ${CREDIT[g][0]}. ${CREDIT[g][1]}</dd></div>`).join('')}</dl><p>Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.</p><button class="cta">Listo</button>`;
+  h.querySelector('.cta').onclick = () => h.close(); h.showModal(); h.scrollTop = 0;
+}
+$('#cred').onclick = credits;
+
 /* ---------- Inicio ---------- */
 const isDark = () => (root.style.colorScheme || root.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
 function applyMode() { root.style.colorScheme = S.set.mode || ''; root.classList.toggle('hc', S.set.hc ?? matchMedia('(prefers-contrast:more)').matches); root.classList.toggle('calm', !!S.set.calm); }
@@ -233,7 +248,7 @@ function bars(g, d) {
 }
 function setup(g) {
   const m = GAMES[g], el = $('#setup'), sv = S.saved[g] && !S.saved[g].x ? S.saved[g] : null, adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
-  el.innerHTML = `<div class="wrap"><div class="bar"><button class="ic" id="bk" aria-label="Volver al inicio">${ico('back')}</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p>${art(g)}</div><div class="in">
+  el.innerHTML = `<div class="wrap"><div class="bar"><button class="ic" id="bk" aria-label="Volver al inicio">${ico('back')}</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p>${art(g)}</div><div class="in">
   <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
   <div id="hs" style="--i:1"></div><div class="btns" style="--i:2"><button class="cta" id="go"></button></div></div></div></div>`;
   const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? `Continuar en ${mmss(sv.t)}` : picked === 4 ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
@@ -285,7 +300,7 @@ function count() { const n = performance.now(); if (P && !P.over && !P.paused &&
 function tick() { if (!P) return; count(); const c = $('#clock'); if (c) { const t = mmss(Math.floor(P.t)); c.textContent = S.set.clock ? t : 'Tiempo'; c.setAttribute('aria-label', S.set.clock ? `Tiempo ${t}, ocultar` : 'Tiempo oculto, mostrar'); } }
 setInterval(tick, 500);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (P) { const n = performance.now(); if (!P.over && !P.paused) P.t += Math.min(1.5, (n - P.seen) / 1000); P.seen = n; store(); if (P.pause && !P.paused && !P.over) P.pause.click(); } push(); } else if (P) P.seen = performance.now(); });
-function howTo(g) { const h = $('#help'), m = GAMES[g]; h.style.setProperty('--a', m.color); h.innerHTML = `<h2 id="helpT">${m.name}</h2><ul>${m.how.map(x => `<li>${x}</li>`).join('')}</ul><p>${g === 'bloques' ? 'La partida se guarda si sales.' : 'Las pistas son libres. Solo las partidas sin ayuda cuentan como récord.'}</p><div class="btns"><button class="cta">Listo</button><button class="ghost" id="hc">Ajustes</button></div>`; h.onchange = null; h.querySelector('.cta').onclick = () => h.close(); h.querySelector('#hc').onclick = settings; h.showModal(); }
+function howTo(g) { const h = $('#help'), m = GAMES[g]; h.style.setProperty('--a', m.color); h.innerHTML = `<h2 id="helpT">${m.name}</h2><ul>${m.how.map(x => `<li>${x}</li>`).join('')}</ul><p style="margin-bottom:6px">Inspirado en ${CREDIT[g][0]}. ${CREDIT[g][1]} No es una creación propia.</p><p>${g === 'bloques' ? 'La partida se guarda si sales.' : 'Las pistas son libres. Solo las partidas sin ayuda cuentan como récord.'}</p><div class="btns"><button class="cta">Listo</button><button class="ghost" id="hc">Ajustes</button></div>`; h.onchange = null; h.querySelector('.cta').onclick = () => h.close(); h.querySelector('#hc').onclick = settings; h.showModal(); }
 $('#help').addEventListener('click', e => { if (e.target === $('#help')) $('#help').close(); });
 $('#help').addEventListener('close', () => { if (P) { P.seen = performance.now(); if (view === 'play') focusBoard(); } });
 
