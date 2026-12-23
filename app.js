@@ -187,7 +187,7 @@ const CREDIT = {
 };
 function credits() {
   const h = $('#help'); h.onchange = null; h.style.setProperty('--a', '#6fe0b0');
-  h.innerHTML = `<h2 id="helpT">Créditos</h2><p style="font-size:17px;color:inherit;margin-bottom:14px">Ninguno de estos juegos es de mi creación. Recreo es un homenaje personal, con diseño propio.</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>Inspirado en ${CREDIT[g][0]}. ${CREDIT[g][1]}</dd></div>`).join('')}</dl><p>Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.</p><button class="cta">Listo</button>`;
+  h.innerHTML = `<h2 id="helpT">Créditos</h2><p style="font-size:17px;color:inherit;margin-bottom:14px">Ninguno de estos juegos es de mi creación. Recreo es un homenaje personal, con diseño propio.</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>Inspirado en ${CREDIT[g][0]}. ${CREDIT[g][1]}</dd></div>`).join('')}</dl><p>Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.</p><p style="margin-top:8px">El código y el diseño visual de Recreo son © 2026 triniswinburn. Todos los derechos reservados.</p><button class="cta">Listo</button>`;
   h.querySelector('.cta').onclick = () => h.close(); h.showModal(); h.scrollTop = 0;
 }
 $('#cred').onclick = credits;

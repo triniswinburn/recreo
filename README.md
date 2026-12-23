@@ -43,3 +43,7 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Mahjong | Mahjong solitario, creado por Brodie Lockard y popularizado como Shanghai |
 
 Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.
+
+## Derechos
+
+© 2026 triniswinburn. Todos los derechos reservados sobre el código y el diseño visual. El detalle está en [LICENSE](LICENSE).
