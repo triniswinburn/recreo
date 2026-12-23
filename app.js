@@ -333,10 +333,10 @@ document.addEventListener('keydown', e => {
 });
 function route() {
   const [g, v] = location.hash.slice(1).split('-');
-  if (!GAMES[g]) { if (view !== 'home') toHome(); return; }
+  if (!Object.hasOwn(GAMES, g)) { if (view !== 'home') toHome(); return; }
   if (v === 'jugar' && S.saved[g] && !S.saved[g].x) { if (view !== 'play' || cur !== g) toPlay(g, S.saved[g].d, true); return; }
   if (view !== 'setup' || cur !== g) toSetup(g, view === 'play' ? $('#play .board') : null);
 }
 addEventListener('popstate', route); addEventListener('hashchange', route);
-$('#bento').classList.add('in'); home(); setTimeout(() => $('#bento').classList.remove('in'), 1200); if (GAMES[location.hash.slice(1).split('-')[0]]) route();
+$('#bento').classList.add('in'); home(); setTimeout(() => $('#bento').classList.remove('in'), 1200); if (Object.hasOwn(GAMES, location.hash.slice(1).split('-')[0])) route();
 connect();

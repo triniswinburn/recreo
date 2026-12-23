@@ -1,3 +1,4 @@
+@font-face{font-family:Figtree;src:url(fuente/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#0a1f22);--ink:light-dark(#0c2326,#e9f5f1);--soft:light-dark(#4d6467,#9dbab8);
 --cell:light-dark(#edf2f0,#143338);--cell2:light-dark(#dde6e3,#1d444a);--line:light-dark(#0c2326,#e9f5f1);
