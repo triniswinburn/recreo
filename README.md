@@ -1,6 +1,6 @@
 # Recreo
 
-Trece juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong y Frascos.
+Quince juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048 y Palabra.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -22,6 +22,8 @@ El progreso se guarda solo en el navegador de cada persona.
 | `engine.js` | Generadores y reglas de los juegos, sin interfaz |
 | `bank.js` | Tableros difíciles ya verificados |
 | `games.js`, `cards.js` | Interfaz de cada juego |
+| `letras.js` | 2048 y Palabra, con sus palabras secretas |
+| `lexico.js` | Palabras aceptadas al escribir |
 | `app.js` | Inicio, niveles, progreso, sonido y transiciones |
 | `style.css` | Estilos |
 
@@ -42,9 +44,13 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Buscaminas | Juego clásico, popularizado por Microsoft |
 | Solitario y Pirámide | Solitarios tradicionales de naipes |
 | Frascos | Juegos de ordenar líquidos, como Water Sort Puzzle |
+| 2048 | 2048, de Gabriele Cirulli, basado en 1024 y Threes |
+| Palabra | Wordle, de Josh Wardle |
 | Mahjong | Mahjong solitario, creado por Brodie Lockard y popularizado como Shanghai |
 
 Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.
+
+La lista de palabras aceptadas en Palabra viene de [an-array-of-spanish-words](https://www.npmjs.com/package/an-array-of-spanish-words), con licencia MIT.
 
 ## Derechos
 

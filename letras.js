@@ -1,0 +1,116 @@
+/* 2048 y Palabra. Las palabras secretas, una lista por dificultad */
+const PAL = {
+  0: 'calle mirar baile queso bolso ritmo débil araña fecha oreja fuego pecho junio calor señal torta nueve audio subir manta reloj vista nivel danza creer clima feliz tanto valor carga ruido reina disco lento pasto tabla fácil grado ciclo ganar pollo clave ducha banco honor siglo marca cifra rumor mosca sacar fibra siete verde silla clavo cable polvo libre letra punto pluma noche carta llano amigo venta coche rumbo lunar serio madre costa lindo enero dueño local pagar valle conde gente plano norte limón curso magia mundo bicho doble extra avena coral hielo torre poner fruta arroz vuelo autor lleno leche corto fondo flaco campo texto plata cabra bolsa globo vocal etapa comer girar lunes rezar panel litro julio tarde drama',
+  1: 'fresa trece largo causa mitad firma claro hogar villa gusto carro perro nieve salto breve banda plaga tarta metal patio carne huevo razón verso cinco cerca turno novio ángel paseo plaza hueco motor robot jabón monte cielo museo chico bajar firme socio falda orden radio barro crear sueño golpe humor pausa metro pedir playa pista grano tocar lejos techo ratón perla ayuda traje poeta árbol hotel lucha sabor trigo aviso vivir viaje solar actor deseo barco apoyo arena abril aroma suelo joven andar salir color lápiz móvil atlas regla radar menta copia broma jugar marzo traer mango libro votar brazo tomar viejo dejar tarea dulce lista juego menor labor pasar pared novia salud pieza trozo clase padre feria abrir papel reino',
+  2: 'tiempo cuenta ciudad nombre manera hombre pueblo equipo semana mañana dinero hablar centro cambio frente cuatro seguro llegar grande tierra cuerpo seguir cabeza puesto camino pensar suerte fuerza futuro volver imagen vuelta precio llevar comida agosto prueba blanco medida buscar puerta estilo entrar puerto ayudar fuente evitar espera modelo perder diario sangre fiesta normal efecto unidad simple premio origen prensa juicio verano marcha humano asunto visita cuarto señora lengua pareja doctor hambre sentir riesgo motivo salida gratis contar dormir triste parque barrio diseño debate teatro inicio escena empleo planta evento tamaño lograr enorme compra altura objeto figura elegir correo piedra cadena tienda idioma basura perfil pedido puente novela jueves cocina minuto madera formar regalo cuento animal viento martes bonito sonido oferta luchar probar gracia escala viajar vender examen famoso cuello cerrar lluvia abuela moneda correr cariño mezcla rostro bosque amplio taller abrazo oscuro abuelo saludo hierro veinte corona aceite templo cantar portal sombra espejo dibujo cuidar relato ensayo alerta pelota cortar lector espada tesoro limpio amable ahorro alegre visual vidrio pierna anillo fresco rutina receta helado escudo camisa cuerda jardín camión pasión fútbol máximo rápido último número música página',
+  3: 'trabajo momento general acuerdo partido sistema persona familia ejemplo derecho primero posible segundo sentido proceso empresa mundial escuela capital cultura control octubre palabra estudio mercado consejo febrero espacio conocer iglesia central calidad hermano cambiar popular mensaje carrera campaña pequeño muestra oficina natural esperar comprar empezar domingo llamada entrada colegio respeto noticia escrito negocio informe cuidado viernes revista especie destino reforma memoria ciencia aumento miembro usuario hermana mejorar similar recibir materia maestro extraño cumplir peligro intento directo jugador consumo antiguo abogado privado digital planeta actitud belleza terreno artista regreso permiso aspecto aceptar secreto entrega deporte celular bandera palacio llegada navidad guardia tarjeta hermoso espalda cerebro turismo titular resumen lectura archivo alcance mostrar cliente amistad volumen reducir vestido jornada caballo pintura orgullo musical montaña caminar ventana triunfo ofrecer estadio cercano cabello ganador detalle visitar talento cerveza ventaja entorno sonrisa riqueza formato decidir columna anuncio moderno horario gigante testigo paquete leyenda avenida soldado urgente medalla chileno curioso rescate asiento fortuna botella cultivo promesa guardar paisaje refugio naranja estreno cristal milagro humilde esencia vistazo avanzar camarón corazón canción público',
+  5: 'tribu talla ficha tramo rollo buque cobro prado plomo celda naval marea viral pulso flora tropa calvo delta ruego mutuo riego sutil rigor farsa tumor colmo apodo sismo gorra optar rubro senda jaula tapar torpe tacto lapso prosa zorro rodar chapa brisa agudo tenor icono hondo yerba sordo oveja licor lecho guiar velar milla brote podio pauta gozar abono morro molde lente veloz rasgo denso tinto hacha audaz busto oasis lucir cauce borda apuro acera rodeo ligar adobe cloro limbo cerco bulto blusa traza mudar atroz chivo cesta pizca jaque dotar tecla dique ébano nácar bizco duelo himno casco lanza noble fluir vigor tenue osado trama ancla balsa nogal cutis furor gruta hiena lince mirto pulpo rugir savia tigre yegua zanja aleta bruma cisne dogma erizo hurto ídolo',
+  6: 'laguna eterno harina bronce tabaco colega acento ligero huella esfera tomate orilla empate arroyo tarifa granja filtro divino ritual pastel rancho hierba alivio muñeca franja cuadra brillo casino pirata matriz docena colina brecha payaso paloma boleto abrigo niebla cabina molino tronco récord collar caudal celoso carril umbral flecha aurora toalla timbre bodega atleta amargo trofeo tregua tierno dragón siesta maleta dilema espuma decano abismo fluido calmar empeño corral bigote recreo cabaña rencor masaje pureza cuervo cohete reposo lienzo asedio espina chorro canela barril flauta ceniza tambor facial cresta nevera fatiga cosmos pulgar huerto sirena blando anhelo adorno hocico gusano gancho pereza parche antojo sabana enigma jirafa zafiro rebaño húmedo quieto evadir animar tejado',
+  7: 'sincero encargo certeza aliento teclado reflejo estatua sobrino rebelde factura capilla lateral honesto desfile carbono recinto envidia romance mochila disparo agujero tributo portero mineral mascota billete cosecha exitoso brindar socorro rodilla montaje madurez potable higiene fachada cordero relieve cebolla volante extenso cintura cemento aprecio gallina campana validez profeta pasillo celeste ajedrez vegetal mediano equidad dibujar consola semilla monarca juguete crucero sendero perfume navegar inmenso tablero armario viajero ternura tatuaje litoral cortina terraza siembra pañuelo furioso tribuna redondo galaxia carpeta tortuga burbuja padrino muralla aplauso balanza corteza abdomen granito disfraz altitud bandeja apetito respiro escolta canasta espiral diploma modesto firmeza vampiro eclipse acierto suspiro recital energía mejilla intriga gradual dulzura brújula lámpara piragua zapallo hormiga lagarto quijada relente'
+};
+
+/* 2048: el tablero cambia al instante y la animación lo acompaña */
+const TINTS = ['#ffeecb', '#ffe092', '#ffcd57', '#ffb057', '#ff9a72', '#ff8a86', '#ff94c6', '#dba0ff', '#b0a4ff', '#8cbcff', '#66e0c4', '#b9ec6e'];
+const SIDES = [['up', 'arriba', '<path d="M5 15l7-7 7 7"/>'], ['right', 'la derecha', '<path d="M9 5l7 7-7 7"/>'], ['down', 'abajo', '<path d="M5 9l7 7 7-7"/>'], ['left', 'la izquierda', '<path d="M15 5l-7 7 7 7"/>']];
+const toward = i => i % 2 ? `a ${SIDES[i][1]}` : `hacia ${SIDES[i][1]}`;
+Object.assign(GAMES, { dosmil: {
+  name: '2048', color: '#ff9a5c', desc: 'Desliza, junta números iguales y llega a la ficha meta.', fresh: true,
+  subs: ['Llega a 256', 'Llega a 512', 'Llega a 1024', 'Llega a 2048', 'Por puntaje, hasta donde llegues', 'Llega a 4096'], extra: 'Sin fin', goal: [256, 512, 1024, 2048, 0, 4096],
+  how: ['Desliza en cualquier dirección y todas las fichas se mueven juntas.', 'Dos fichas iguales que chocan se suman. Después de cada jugada aparece una nueva.', 'Un buen truco es dejar la ficha más alta en una esquina.', 'También puedes usar las flechas del teclado o los botones.'],
+  make: (r, d) => ({ seed: E.ri(r, 1e9), goal: GAMES.dosmil.goal[d] }),
+  init: p => { const v = { b: Array(16).fill(0), s: 0, k: 0 }; E.spawn(v, p.seed); E.spawn(v, p.seed); return v; },
+  mount(ctx) {
+    const { p } = ctx, b = ctx.board, V = () => ctx.v; let tk = [], wait = null, timer = 0, dead = false, done = false, x0 = 0, y0 = 0, on = false;
+    b.className = 'board fresh dos drag'; b.style.setProperty('--w', 4); b.style.setProperty('--h', 4); b.tabIndex = 0; b.setAttribute('role', 'img');
+    E.range(16).forEach(i => { const c = $h('div', 'c'); c.style.setProperty('--x', i % 4); c.style.setProperty('--y', i >> 2); b.append(c); });
+    setTimeout(() => b.classList.remove('fresh'), 900);
+    const pos = (e, i) => { e.style.setProperty('--x', i % 4); e.style.setProperty('--y', i >> 2); };
+    const face = (e, n) => { const k = e.firstChild; k.textContent = n; k.style.background = TINTS[Math.min(TINTS.length, Math.log2(n)) - 1]; k.style.fontSize = n > 9999 ? '.62em' : n > 999 ? '.76em' : n > 99 ? '.92em' : ''; };
+    const tile = i => { const e = $h('div', 'tk'); e.append($h('div')); pos(e, i); face(e, V().b[i]); b.append(e); return e; };
+    const top = () => Math.max(...V().b);
+    function info() {
+      const v = V(); b.setAttribute('aria-label', 'Tablero de 2048. ' + E.range(4).map(y => `Fila ${y + 1}: ${v.b.slice(y * 4, y * 4 + 4).map(n => n || 'vacía').join(', ')}`).join('. '));
+      ctx.say(p.goal ? `Meta ${p.goal}. Tu ficha más alta es ${top()}.` : `${v.s} puntos. Tu ficha más alta es ${top()}.`, true);
+    }
+    function flush() { clearTimeout(timer); const f = wait; wait = null; f?.(); }
+    function draw() { clearTimeout(timer); wait = null; b.querySelectorAll('.tk').forEach(e => e.remove()); tk = V().b.map((n, i) => n ? tile(i) : null); info(); }
+    const lost = () => p.goal ? ctx.lose({ m: top(), text: `Tu ficha más alta, con meta ${p.goal}` }) : ctx.win(b, { score: V().s });
+    function check() {
+      if (dead || done) return; const v = V();
+      if (p.goal && top() >= p.goal) { done = true; const i = v.b.indexOf(top()); return setTimeout(() => ctx.win(tk[i]), calm() ? 0 : 420); }
+      if (!E.slideMoves(v.b).length) ctx.ask('No quedan jugadas.', [['Deshacer una', () => [...document.querySelectorAll('.tool')].find(t => t.textContent === 'Deshacer')?.click()], ['Terminar', () => { done = true; lost(); }]]);
+    }
+    function go(d) {
+      if (ctx.locked() || done) return; flush(); const v = V(), r = E.slide(v.b, d);
+      if (!r.moves) { snd(-3, .03); return replay(b, 'nudge'); }
+      ctx.push(); v.b = r.b; v.s += r.gain; const at = E.spawn(v, p.seed), next = Array(16).fill(null), gone = [], grew = [];
+      for (const [f, t] of r.moves) { const e = tk[f]; pos(e, t); if (next[t]) { gone.push(e); grew.push(t); } else next[t] = e; } tk = next;
+      wait = () => { gone.forEach(e => e.remove()); grew.forEach(i => { face(tk[i], v.b[i]); replay(tk[i], 'pp'); }); tk[at] = tile(at); tk[at].classList.add('new'); check(); };
+      timer = setTimeout(flush, calm() ? 0 : 115);
+      if (grew.length) snd(Math.min(13, Math.log2(Math.max(...grew.map(i => v.b[i]))) + 1), .1); else snd(1, .03);
+      info(); ctx.save();
+    }
+    const ks = $h('div', 'keys four'); [3, 0, 2, 1].forEach(i => { const k = $h('button'); k.type = 'button'; k.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIDES[i][2]}</svg>`; k.setAttribute('aria-label', 'Deslizar ' + toward(i)); k.onclick = () => go(i); ks.append(k); }); ctx.controls.append(ks);
+    b.addEventListener('pointerdown', e => { if (e.button) return; on = true; x0 = e.clientX; y0 = e.clientY; try { b.setPointerCapture(e.pointerId); } catch {} });
+    b.addEventListener('pointermove', e => { if (!on) return; const x = e.clientX - x0, y = e.clientY - y0; if (Math.max(Math.abs(x), Math.abs(y)) < 26) return; on = false; go(Math.abs(x) > Math.abs(y) ? x > 0 ? 1 : 3 : y > 0 ? 2 : 0); });
+    for (const t of ['pointerup', 'pointercancel']) b.addEventListener(t, () => { on = false; });
+    draw(); setTimeout(check, 700);
+    return { draw, destroy() { dead = true; clearTimeout(timer); }, hint() { if (done) return; flush(); const d = E.slideBest(V().b); if (d < 0) return; go(d); ctx.say(`Conviene ${toward(d)}.`); },
+      key(e) { const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3 }[e.key]; if (d == null) return false; go(d); return true; } };
+  }
+},
+
+/* Palabra: verde y cuadrado, en su lugar; amarillo y redondo, en otro lugar */
+palabra: {
+  name: 'Palabra', color: '#b9d3ff', desc: 'Adivina la palabra secreta en pocos intentos.', fresh: true,
+  subs: ['5 letras, 8 intentos', '5 letras, 6 intentos', '6 letras, 6 intentos', '7 letras, 6 intentos', , '5 letras, palabras menos comunes', '6 letras, menos comunes', '7 letras, menos comunes'],
+  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', '<b class="pk h2">A</b> Verde y cuadrada: está en ese lugar.', '<b class="pk h1">A</b> Amarilla y redonda: está, en otro lugar.', '<b class="pk h0">A</b> Gris: no está.', 'Las tildes no importan, y la Ñ es una letra aparte.'],
+  make: (r, d, lv) => { const l = PAL[d].split(' '), k = E.shuffle(E.rng('palabra' + d), E.range(l.length)), s = l[k[lv % l.length]]; return { s, w: E.plain(s), t: d ? 6 : 8 }; },
+  init: () => ({ g: [], c: '', h: [] }),
+  mount(ctx) {
+    const { p } = ctx, L = p.w.length, b = ctx.board, V = () => ctx.v, K = {}; let busy = false, dead = false;
+    b.className = 'board fresh pal'; b.style.setProperty('--w', L); b.style.setProperty('--h', p.t); b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', `Palabra de ${L} letras, ${p.t} intentos`); b.parentElement.style.setProperty('--mh', p.t * 34 + 'px');
+    const cells = E.range(L * p.t).map(i => { const c = $h('div', 'c'); c.setAttribute('role', 'img'); c.style.setProperty('--x', i % L); c.style.setProperty('--y', (i / L) | 0); c.append($h('span')); b.append(c); return c; });
+    setTimeout(() => b.classList.remove('fresh'), 1200);
+    const SAY = ['no está', 'en otro lugar', 'en su lugar'];
+    const put = (c, ch, s, i) => { c.firstChild.textContent = ch.toUpperCase(); c.className = 'c' + (s >= 0 ? ' h' + s : ch ? ' on' : ''); c.setAttribute('aria-label', `Intento ${((i / L) | 0) + 1}, letra ${i % L + 1}: ${ch ? ch.toUpperCase() + (s >= 0 ? ', ' + SAY[s] : '') : 'vacía'}`); };
+    const pad = $h('div', 'abc');
+    ['qwertyuiop', 'asdfghjklñ', '>zxcvbnm<'].forEach(r => { const row = $h('div'); for (const ch of r) { const k = $h('button', ch === '>' || ch === '<' ? 'wide' : '', ch === '>' ? 'Enviar' : ch === '<' ? 'Borrar' : ch.toUpperCase()); k.type = 'button'; k.onclick = e => { if (ctx.locked()) return; ch === '>' ? send() : ch === '<' ? back() : type(ch); if (e.detail) b.focus({ preventScroll: true }); }; K[ch] = k; row.append(k); } pad.append(row); }); ctx.controls.append(pad);
+    function keys() { const best = {}; for (const g of V().g) E.wordMark(g, p.w).forEach((s, i) => best[g[i]] = Math.max(best[g[i]] ?? -1, s)); for (const ch in K) if (ch !== '>' && ch !== '<') { const s = best[ch] ?? -1; K[ch].className = s >= 0 ? 'h' + s : ''; K[ch].setAttribute('aria-label', ch.toUpperCase() + (s >= 0 ? ', ' + SAY[s] : '')); } }
+    function row() { const v = V(), y = v.g.length; if (y < p.t) for (let i = 0; i < L; i++) { const j = y * L + i, ch = v.c[i] || ''; put(cells[j], ch, -1, j); if (i === v.c.length) cells[j].classList.add('cur'); if (!ch && v.h.includes(i)) { cells[j].firstChild.textContent = p.w[i].toUpperCase(); cells[j].classList.add('tip'); cells[j].setAttribute('aria-label', `Pista, letra ${i + 1}: ${p.w[i].toUpperCase()}`); } } }
+    const left = () => { const n = p.t - V().g.length; ctx.say(n === 1 ? 'Te queda un intento' : `Te quedan ${n} intentos`, true); };
+    function draw() { const v = V(); cells.forEach((c, i) => put(c, '', -1, i)); v.g.forEach((g, y) => E.wordMark(g, p.w).forEach((s, i) => put(cells[y * L + i], g[i], s, y * L + i))); row(); keys(); left(); }
+    function type(ch) { const v = V(); if (busy || v.c.length >= L) return; v.c += ch; row(); replay(cells[v.g.length * L + v.c.length - 1], 'tap'); snd(2, .03); ctx.say(''); }
+    function back() { const v = V(); if (busy || !v.c) return; v.c = v.c.slice(0, -1); row(); snd(0, .03); }
+    function no(t) { ctx.say(t); snd(-3, .05); const y = V().g.length; for (let i = 0; i < L; i++) replay(cells[y * L + i], 'shake'); }
+    function send() {
+      const v = V(); if (busy) return; if (v.c.length < L) return no(`Faltan letras: la palabra tiene ${L}.`);
+      if (v.g.includes(v.c)) return no('Esa ya la probaste.'); if (v.c !== p.w && !lexicon(L).has(v.c)) return no('No encontré esa palabra. Prueba otra.');
+      const y = v.g.length, g = v.c, m = E.wordMark(g, p.w), win = g === p.w; v.g.push(g); v.c = ''; busy = true; ctx.save();
+      const step = calm() ? 0 : 170;
+      m.forEach((s, i) => setTimeout(() => { if (dead) return; const c = cells[y * L + i]; put(c, g[i], s, y * L + i); replay(c, 'flip'); snd(s === 2 ? 5 + i : s ? 3 : 0, .07); }, i * step));
+      setTimeout(() => {
+        if (dead) return; busy = false; keys(); say(`${g.toUpperCase()}. ` + m.map((s, i) => `${g[i].toUpperCase()} ${SAY[s]}`).join(', '));
+        if (win) { for (let i = 0; i < L; i++) { cells[y * L + i].style.setProperty('--k', i); replay(cells[y * L + i], 'hop'); } return ctx.win(cells[y * L + (L >> 1)], { note: `La palabra era ${p.s}. ` }); }
+        if (v.g.length >= p.t) { const n = Math.max(...v.g.map(q => E.wordMark(q, p.w).filter(s => s === 2).length)); return ctx.lose({ big: p.s, text: 'Esa era la palabra', sub: n ? `Llegaste a tener ${n} ${n === 1 ? 'letra' : 'letras'} en su lugar. La próxima será otra palabra.` : 'La próxima será otra palabra.' }); }
+        row(); left();
+      }, L * step + (calm() ? 0 : 260));
+    }
+    draw();
+    return { draw, noUndo: true, noRestart: true, destroy() { dead = true; }, hint() {
+      const v = V(); if (busy) return; const seen = new Set(v.h); v.g.forEach(g => E.wordMark(g, p.w).forEach((s, i) => { if (s === 2) seen.add(i); }));
+      const o = E.range(L).filter(i => !seen.has(i)); if (!o.length) return ctx.say('Ya conoces todas las letras. Escríbela completa.');
+      const i = o[(p.w.charCodeAt(0) + v.h.length * 3) % o.length]; v.h.push(i); v.c = ''; row(); ctx.say(`La letra ${i + 1} es ${p.w[i].toUpperCase()}.`); b.focus({ preventScroll: true });
+    }, key(e) {
+      if (e.key === 'Enter') { send(); return true; } if (e.key === 'Backspace') { back(); return true; }
+      const ch = e.key.length === 1 ? E.plain(e.key.toLowerCase()) : ''; if (/^[a-zñ]$/.test(ch)) { type(ch); return true; } return false;
+    } };
+  }
+} });
+/* El diccionario llega aparte; mientras carga se acepta cualquier palabra */
+const LEXI = {};
+function lexicon(L) {
+  if (LEXI[L]) return LEXI[L]; if (typeof LEX === 'undefined') return { has: () => true };
+  const o = new Set(), s = LEX[L]; let p = ''; for (let i = 0; i < s.length;) { const c = +s[i++]; p = p.slice(0, c) + s.slice(i, i += L - c); o.add(p); }
+  return LEXI[L] = o;
+}

@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'trazo', 'bloques', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'mahjong', 'frascos'];
+const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'mahjong', 'frascos'];
 const LV = ['Suave', 'Media', 'Intensa', 'Experta', , 'Maestra', 'Élite', 'Leyenda'];
 // El 4 es el modo Sin fin de Bloques; los niveles van en este orden
 const LADDER = [0, 1, 2, 3, 5, 6, 7], SHOWN = [...LADDER, 4];
@@ -151,6 +151,8 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
+    dosmil: () => [[0, 0, 2, .75], [1, 0, 8, .5], [0, 1, 4, .62]].map(([x, y, t, o]) => sq(x * 76, y * 76, w(o), 70) + tx(x * 76 + 35, y * 76 + 47, t, k, 34)).join('') + sq(76, 76, k, 70) + tx(111, 123, '16', '#ffd55e', 34),
+    palabra: () => ['LUNAR', 'JUEGO'].map((t, y) => [...t].map((c, x) => { const s = y ? 2 : x === 1 ? 2 : 0; return y ? `<rect x="${x * 30}" y="78" width="28" height="34" rx="3" fill="${k}"/>` + tx(x * 30 + 14, 102, c, '#fff', 20) : `<rect x="${x * 30}" y="38" width="28" height="34" rx="3" fill="${s ? k : w(.6)}"/>` + tx(x * 30 + 14, 62, c, s ? '#fff' : k, 20); }).join('')).join(''),
     sudoku: () => { const v = [5, '', 8, 1, '', 2, '', 6, 7, '', 3, '', '', 9, '', 4]; return G((x, y, i) => sq(x * 38, y * 38, i === 5 ? k : v[i] ? w(.62) : w(.28)) + (v[i] ? tx(x * 38 + 17, y * 38 + 25, v[i], i === 5 ? '#ffd55e' : k) : '')); },
     reinas: () => { const c = ['#ffe08a', '#ffe08a', '#a4d8ff', '#a4d8ff', '#ffe08a', '#d3bfff', '#d3bfff', '#a4d8ff', '#a9e8c4', '#d3bfff', '#d3bfff', '#a4d8ff', '#a9e8c4', '#a9e8c4', '#a9e8c4', '#a4d8ff']; return G((x, y, i) => sq(x * 38, y * 38, c[i], 36)) + crown(42, 4, 1.15) + crown(118, 42, 1.15) + crown(4, 80, 1.15) + crown(80, 118, 1.15); },
     trazo: () => G((x, y) => sq(x * 38, y * 38, w(.35))) + `<path d="M17 17h76v38H17v38h38v38h76V17" fill="none" stroke="${k}" stroke-width="19" stroke-linecap="square" stroke-linejoin="miter"/>` + [[17, 17, 1], [93, 55, 2], [55, 93, 3], [131, 17, 4]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>` + tx(x, y + 6, n, k, 17)).join(''),
@@ -179,6 +181,7 @@ const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  dosmil: ['2048, de Gabriele Cirulli', 'Basado en 1024 y Threes.'], palabra: ['Wordle, de Josh Wardle', ''],
   frascos: ['los juegos de ordenar líquidos', 'Como Water Sort Puzzle.'],
   reinas: ['Queens, de LinkedIn', 'De la familia de puzles Star Battle.'], sudoku: ['Sudoku', 'Puzle clásico. Su versión moderna se atribuye a Howard Garns y la popularizó Nikoli.'],
   trazo: ['Zip, de LinkedIn', ''], bloques: ['Tetris', 'Creado por Alekséi Pázhitnov.'], flechas: ['los juegos de despejar flechas', 'Como Arrows: Puzzle Escape.'],
@@ -186,7 +189,7 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle' };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -213,6 +216,7 @@ $('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = sett
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  dosmil: 'Desliza y junta números iguales', palabra: 'Adivina la palabra secreta',
   frascos: 'Vierte y ordena los colores',
   reinas: 'Una reina por fila, columna y color', sudoku: 'Completa la grilla sin repetir números', trazo: 'Une los números con una sola línea', bloques: 'Encaja las piezas y limpia filas',
   flechas: 'Saca las flechas sin que choquen', suma: 'Junta iguales hasta dejar una ficha', conecta: 'Une los colores sin cruzar líneas', solitario: 'Ordena los palos del as al rey',
@@ -288,7 +292,7 @@ function finishMount() {
   if (!api.noUndo) ctx.tool('undo', 'Deshacer', () => { if (!me.hist.length) return ctx.say('No hay nada que deshacer.'); const v = JSON.parse(me.hist.pop()); for (const k in ctx.v) delete ctx.v[k]; Object.assign(ctx.v, v); snd(0); api.draw(); store(); });
   if (!api.noHint) ctx.tool('bulb', 'Pista', () => { me.h++; snd(8); api.hint(); store(); });
   if (api.pausable) { const b = ctx.tool('redo', 'Pausa', () => { me.paused = !me.paused; b.setAttribute('aria-pressed', me.paused); ctx.say(me.paused ? 'En pausa' : ''); }); b.querySelector('svg').innerHTML = '<path d="M9 6v12M15 6v12"/>'; me.pause = b; }
-  ctx.tool('redo', 'Reiniciar', () => again(true));
+  if (!api.noRestart) ctx.tool('redo', 'Reiniciar', () => again(true));
   if (g !== 'bloques') ctx.tool('skip', 'Otro', () => { ctx.renew(); });
   tick(); if (!Object.values(S.g[g] || {}).some(x => x?.r.length) && !S.saved[g]) howTo(g);
 }
@@ -313,25 +317,26 @@ $('#help').addEventListener('close', () => { if (P) { P.seen = performance.now()
 function record(w, o = {}) { const x = st(P.g, P.d); x.r.push({ t: Date.now(), s: Math.round(P.t), h: P.h, w, p: o.score || 0 }); x.r = x.r.slice(-12); S.days[dayKey()] = (S.days[dayKey()] || 0) + 1; return x; }
 function finish(won, from, o) {
   count(); const me = P; me.over = true; const { g, d } = me, x = st(g, d), before = { ...x, r: x.r.slice() }, rk = rank(g), t = Math.round(me.t), adv0 = advise(g);
-  record(won ? 1 : 0, o); if (o.m) x.m = Math.max(x.m, o.m);
+  record(won ? 1 : 0, o); if (o.m) x.m = Math.max(x.m, o.m); if (!won && GAMES[g].fresh) x.k++;
   if (won) { x.w++; if (!me.h && (!x.b || t < x.b) && d !== 4) x.b = t; if (o.score) x.s = Math.max(x.s, o.score); }
   S.saved[g] = { x: 1, ts: Date.now() }; saveLocal(true);
   if (won) [0, 2, 4, 5, 7, 9].forEach((n, i) => setTimeout(() => snd(n, .1), i * 75)); else snd(-5, .1);
   const past = before.r.filter(q => q.w && !q.h), avg = past.length > 1 ? past.reduce((s, q) => s + q.s, 0) / past.length : 0, L = lvName(g, d).toLowerCase(), adv = advise(g);
   // Mensajes con hechos: comparan solo con marcas propias
   let big = d === 4 ? String(o.score) : mmss(t), h, s = '';
-  if (!won) { big = String(o.m); h = o.text; s = before.m && o.m > before.m ? `Es tu mejor intento en ${L}. Antes habías llegado a ${before.m}.` : before.m ? `Tu mejor intento en ${L} es ${Math.max(before.m, o.m)}.` : 'Ya tienes una marca que superar.'; }
+  if (!won) { big = o.big || String(o.m); h = o.text; s = o.sub ? o.sub : before.m && o.m > before.m ? `Es tu mejor intento en ${L}. Antes habías llegado a ${before.m}.` : before.m ? `Tu mejor intento en ${L} es ${Math.max(before.m, o.m)}.` : 'Ya tienes una marca que superar.'; }
   else if (d === 4) { h = !before.s ? 'Tu primera marca' : o.score > before.s ? 'Nuevo récord' : 'Partida terminada'; s = before.s ? (o.score > before.s ? `Superaste tu récord por ${o.score - before.s} puntos.` : `Tu récord es ${before.s}.`) : 'Desde ahora compites contra este puntaje.'; }
   else if (me.h) { h = 'Resuelto con ayuda'; s = `Usaste ${me.h} ${me.h === 1 ? 'pista' : 'pistas'}. Avanzas igual, y el récord queda para una sin ayuda.`; }
   else if (!before.b) { h = `Tu primera marca en ${L}`; s = 'Sin pistas. Desde ahora compites contra este tiempo.'; }
   else if (t < before.b) { h = 'Nuevo récord'; s = `${mmss(before.b - t)} menos que tu mejor tiempo anterior.`; }
   else if (avg && t < avg - 1) { h = 'Más rápida que tu promedio'; s = `${mmss(avg - t)} menos de lo que sueles tardar. Tu récord es ${mmss(before.b)}.`; }
   else { h = 'Resuelto sin ayuda'; s = `Tu récord en ${L} es ${mmss(before.b)}.`; }
+  if (o.note) s = o.note + s;
   const up = won && d !== 4 && adv !== adv0 && LADDER.indexOf(adv) > LADDER.indexOf(d); if (up) s += ` Llevas tres seguidas sin ayuda: ${LV[adv].toLowerCase()} ya está a tu alcance.`;
   setTimeout(async () => {
     if (P !== me) return; const job = ++floodJob, end = await sweep(GAMES[g].color, circle(from), circle(from, 1), 700); if (job !== floodJob) return;
     const r2 = rank(g), nd = up ? adv : d, el = $('#done'); el.style.setProperty('--a', GAMES[g].color);
-    el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button></div><div class="fin in"><div class="big">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
+    el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button></div><div class="fin in"><div class="big${o.big ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
     leave(); show('done'); setHash(g + '-fin'); end(); if (won) confetti(from); requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector('.rank i')?.style.setProperty('--v', Math.max(.02, r2.v)))); el.querySelector('h1').focus({ preventScroll: true }); say(`${h}. ${s}`);
     el.querySelector('#bk').onclick = toHome; $('#nx').onclick = () => toPlay(g, nd);
   }, won ? (calm() ? 100 : 420) : 700);

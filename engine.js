@@ -589,6 +589,28 @@ const Engine = (() => {
   const COLS = 10, ROWS = 22; // dos filas ocultas arriba
   const fits = (g, k, rot, x, y) => cellsOf(k, rot).every(([a, b]) => { const c = x + a, f = y + b; return c >= 0 && c < COLS && f < ROWS && (f < 0 || !g[f * COLS + c]); });
 
-  return { rng, ri, shuffle, range, around, boxOf, sudokuSolve, sudokuGrade, sudoku, queensSolve, queensGrade, queens, trace, sums, sumMerge, sumMoves, sumSolve, shapeOf, patchOk, patchCount, patches, minesDim, mines, DIRS, rayOf, arrows, links, val, suit, red, soliRule, soliCards, soliOk, soliDo, soliPlay, solitaire, PC, pyraOpen, pyraCard, pyraOk, pyraDo, pyraMoves, pyraPlay, pyramid, flaskRun, flaskOk, flaskPour, flaskDone, flaskMoves, flaskSolve, flasks, mahjongNet, mahjongFree, mahjongDeal, mahjongPairs, mahjongPlay, mahjong, cellsOf, kicks, fits, COLS, ROWS, SHAPES };
+  /* ---------- 2048: tablero de 4 por 4. Direcciones: 0 arriba, 1 derecha, 2 abajo, 3 izquierda ---------- */
+  const LANES = [0, 1, 2, 3].map(d => range(4).map(a => range(4).map(k => d === 0 ? k * 4 + a : d === 1 ? a * 4 + 3 - k : d === 2 ? (3 - k) * 4 + a : a * 4 + k)));
+  function slide(b, d) {
+    const o = Array(16).fill(0), mv = []; let gain = 0, moved = false;
+    for (const l of LANES[d]) { let t = 0, last = 0; for (const f of l) { const n = b[f]; if (!n) continue; if (last === n) { const z = l[t - 1]; o[z] = n * 2; gain += n * 2; last = 0; mv.push([f, z]); moved = true; } else { const z = l[t++]; o[z] = last = n; mv.push([f, z]); if (z !== f) moved = true; } } }
+    return { b: o, gain, moves: moved ? mv : null };
+  }
+  const slideMoves = b => [0, 1, 2, 3].filter(d => slide(b, d).moves);
+  // La ficha nueva depende del tablero sembrado y del número de jugada: deshacer y repetir da lo mismo
+  function spawn(v, seed) { const r = rng(seed + ':' + v.k++), e = range(16).filter(i => !v.b[i]), i = e[ri(r, e.length)]; v.b[i] = r() < .9 ? 2 : 4; return i; }
+  const SNAKE = [15, 14, 13, 12, 8, 9, 10, 11, 7, 6, 5, 4, 0, 1, 2, 3], TURNS = range(8).map(k => range(16).map(i => { let x = i % 4, y = i >> 2; if (k & 1) x = 3 - x; if (k & 2) y = 3 - y; if (k & 4) [x, y] = [y, x]; return SNAKE[y * 4 + x]; }));
+  function slideRate(b) { let best = 0, free = 0; for (const n of b) if (!n) free++; for (const t of TURNS) { let s = 0; for (let i = 0; i < 16; i++) if (b[i]) s += b[i] * 4 ** (t[i] - 11); if (s > best) best = s; } return best * (1 + free * .04); }
+  function slideDeep(b, k) {
+    let best = 0; for (let d = 0; d < 4; d++) { const s = slide(b, d); if (s.moves) best = Math.max(best, k ? slideAvg(s.b, k) : slideRate(s.b)); } return best;
+  }
+  function slideAvg(b, k) { const e = range(16).filter(i => !b[i]), st = Math.max(1, Math.ceil(e.length / 5)); let t = 0, n = 0; for (let j = 0; j < e.length; j += st) { b[e[j]] = 2; t += .9 * slideDeep(b, k - 1); b[e[j]] = 4; t += .1 * slideDeep(b, k - 1); b[e[j]] = 0; n++; } return t / n; }
+  function slideBest(b) { const k = b.filter(n => !n).length > 5 ? 1 : 2; let best = -1, to = -1; for (let d = 0; d < 4; d++) { const s = slide(b, d); if (!s.moves) continue; const q = slideAvg(s.b, k); if (q > best) { best = q; to = d; } } return to; }
+
+  /* ---------- Palabra ---------- */
+  const plain = s => [...s].map(c => c === 'ñ' ? c : c.normalize('NFD')[0]).join('');
+  function wordMark(g, w) { const o = Array(w.length).fill(0), rest = {}; for (let i = 0; i < w.length; i++) if (g[i] === w[i]) o[i] = 2; else rest[w[i]] = (rest[w[i]] || 0) + 1; for (let i = 0; i < w.length; i++) if (!o[i] && rest[g[i]]) { o[i] = 1; rest[g[i]]--; } return o; }
+
+  return { slide, slideMoves, slideBest, spawn, plain, wordMark, rng, ri, shuffle, range, around, boxOf, sudokuSolve, sudokuGrade, sudoku, queensSolve, queensGrade, queens, trace, sums, sumMerge, sumMoves, sumSolve, shapeOf, patchOk, patchCount, patches, minesDim, mines, DIRS, rayOf, arrows, links, val, suit, red, soliRule, soliCards, soliOk, soliDo, soliPlay, solitaire, PC, pyraOpen, pyraCard, pyraOk, pyraDo, pyraMoves, pyraPlay, pyramid, flaskRun, flaskOk, flaskPour, flaskDone, flaskMoves, flaskSolve, flasks, mahjongNet, mahjongFree, mahjongDeal, mahjongPairs, mahjongPlay, mahjong, cellsOf, kicks, fits, COLS, ROWS, SHAPES };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
