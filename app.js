@@ -237,6 +237,14 @@ const BRIEF = {
   flechas: 'Saca las flechas sin que choquen', suma: 'Junta iguales hasta dejar una ficha', conecta: 'Une los colores sin cruzar líneas', solitario: 'Ordena los palos del as al rey',
   buscaminas: 'Despeja el campo y evita las minas', piramide: 'Saca parejas de cartas que sumen 13', retazos: 'Cubre la grilla con rectángulos', mahjong: 'Empareja fichas iguales y libres'
 };
+const TABS = { fav: ['Favoritos', g => isFav(g)], solo: ['En solitario', g => !GAMES[g].vs], ia: ['Contra la IA', g => GAMES[g].vs] };
+const tabNow = () => Object.hasOwn(TABS, S.set.tab || '') ? S.set.tab : favs().length ? 'fav' : 'solo';
+function toTab(t, keep) {
+  if (t === tabNow() && S.set.tab) return; S.set.tab = t; S.set.ts = Date.now(); saveLocal(); snd(3, .05); home(); if (keep) $('#tab-' + t).focus({ preventScroll: true });
+  const y = $('#tabs').offsetTop; if (scrollY > y) scrollTo(0, y); replay($('#bento'), 'swap');
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) toTab(b.dataset.t, true); });
+$('#tabs').addEventListener('keydown', e => { const k = Object.keys(TABS), i = k.indexOf(tabNow()), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: k.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); toTab(k[(n + k.length) % k.length], true); });
 function home() {
   applyMode();
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7); let days = 0;
@@ -246,9 +254,10 @@ function home() {
     const st = live(g) ? `<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg><span><span class="sr">Continuar en </span>${lvName(g, S.saved[g].d)}<br>${mmss(S.saved[g].t)}</span>` : points(g) ? `<span>Rango ${rank(g).n}</span>` : '<span>Nuevo</span>';
     return `<div class="tw" data-w="${g}" style="--a:${GAMES[g].color};--i:${n++}"><button class="tile" data-g="${g}"><b>${GAMES[g].name}</b><span class="ds">${BRIEF[g]}</span>${art(g)}<span class="st">${st}</span></button><button class="fav" data-f="${g}" aria-pressed="${isFav(g)}" title="${isFav(g) ? 'Quitar de favoritos' : 'Dejar en favoritos'}" aria-label="${GAMES[g].name} en favoritos">${STAR}</button></div>`;
   };
-  const sorted = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))], fv = favs(), free = sorted.filter(g => !fv.includes(g)), rest = free.filter(g => !GAMES[g].vs), duel = free.filter(g => GAMES[g].vs);
-  const sec = (t, l) => l.length ? `<section><h2>${t}</h2><div class="grid">${l.map(tile).join('')}</div></section>` : '';
-  $('#bento').innerHTML = sec('Favoritos', fv) + sec('En solitario', rest) + sec('Contra la IA', duel);
+  const k = tabNow(), list = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))].filter(TABS[k][1]);
+  $('#tabs').innerHTML = Object.keys(TABS).map(t => `<button type="button" role="tab" id="tab-${t}" data-t="${t}" aria-controls="bento" aria-selected="${t === k}" tabindex="${t === k ? 0 : -1}">${TABS[t][0]}</button>`).join('');
+  $('#bento').setAttribute('aria-labelledby', 'tab-' + k);
+  $('#bento').innerHTML = list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : `<div class="none">${STAR}<p>Aún no tienes favoritos.</p><p>Toca la estrella de un juego para dejarlo aquí.</p></div>`;
   let won = 0; for (const g in S.g) S.g[g].forEach(x => won += x?.w || 0);
   $('#sum').textContent = won ? `${won} ${won === 1 ? 'partida resuelta' : 'partidas resueltas'}, jugaste ${days} ${days === 1 ? 'día' : 'días'} esta semana` : 'Elige un juego y parte por el nivel suave.';
 }
@@ -258,7 +267,7 @@ function toggleFav(g, el) {
   if (view !== 'home') return;
   const at = {}; document.querySelectorAll('.tw').forEach(t => at[t.dataset.w] = t.getBoundingClientRect()); home();
   document.querySelectorAll('.tw').forEach(t => { const a = at[t.dataset.w], b = t.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top; if ((x || y) && !calm()) { if (t.dataset.w === g) t.style.zIndex = 3; t.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' }).finished.catch(() => {}).then(() => t.style.zIndex = ''); } });
-  $(`.fav[data-f=${g}]`).focus({ preventScroll: true });
+  ($(`.fav[data-f=${g}]`) || $('#tab-fav')).focus({ preventScroll: true });
 }
 $('#bento').addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) return toggleFav(f.dataset.f); const b = e.target.closest('[data-g]'); if (b) toSetup(b.dataset.g, b); });
 
