@@ -611,6 +611,22 @@ const Engine = (() => {
   const plain = s => [...s].map(c => c === 'ñ' ? c : c.normalize('NFD')[0]).join('');
   function wordMark(g, w) { const o = Array(w.length).fill(0), rest = {}; for (let i = 0; i < w.length; i++) if (g[i] === w[i]) o[i] = 2; else rest[w[i]] = (rest[w[i]] || 0) + 1; for (let i = 0; i < w.length; i++) if (!o[i] && rest[g[i]]) { o[i] = 1; rest[g[i]]--; } return o; }
 
-  return { slide, slideMoves, slideBest, spawn, plain, wordMark, rng, ri, shuffle, range, around, boxOf, sudokuSolve, sudokuGrade, sudoku, queensSolve, queensGrade, queens, trace, sums, sumMerge, sumMoves, sumSolve, shapeOf, patchOk, patchCount, patches, minesDim, mines, DIRS, rayOf, arrows, links, val, suit, red, soliRule, soliCards, soliOk, soliDo, soliPlay, solitaire, PC, pyraOpen, pyraCard, pyraOk, pyraDo, pyraMoves, pyraPlay, pyramid, flaskRun, flaskOk, flaskPour, flaskDone, flaskMoves, flaskSolve, flasks, mahjongNet, mahjongFree, mahjongDeal, mahjongPairs, mahjongPlay, mahjong, cellsOf, kicks, fits, COLS, ROWS, SHAPES };
+  /* ---------- Nonograma ---------- */
+  const runs = l => { const o = []; let c = 0; for (const v of [...l, 0]) if (v) c++; else if (c) { o.push(c); c = 0; } return o; };
+  // Casillas seguras de una línea: cruza todas las posiciones posibles de sus grupos. k: 0 sin saber, 1 pintada, 2 vacía
+  function nonoLine(k, cl) {
+    const n = k.length, fit = new Map();
+    const go = (i, j) => { const q = i * 32 + j; if (fit.has(q)) return fit.get(q); let ok = false; if (j === cl.length) ok = !k.slice(i).includes(1); else { if (i < n && k[i] !== 1 && go(i + 1, j)) ok = true; if (!ok && put(i, j) && go(Math.min(n, i + cl[j] + 1), j + 1)) ok = true; } fit.set(q, ok); return ok; };
+    const put = (i, j) => { const z = i + cl[j]; if (z > n) return false; for (let a = i; a < z; a++) if (k[a] === 2) return false; return z === n || k[z] !== 1; };
+    if (!go(0, 0)) return null; const can = k.map(() => 0), seen = new Set();
+    const walk = (i, j) => { const q = i * 32 + j; if (seen.has(q) || !go(i, j)) return; seen.add(q); if (j === cl.length) { for (let a = i; a < n; a++) can[a] |= 2; return; } if (i < n && k[i] !== 1 && go(i + 1, j)) { can[i] |= 2; walk(i + 1, j); } if (put(i, j) && go(Math.min(n, i + cl[j] + 1), j + 1)) { for (let a = i; a < i + cl[j]; a++) can[a] |= 1; if (i + cl[j] < n) can[i + cl[j]] |= 2; walk(Math.min(n, i + cl[j] + 1), j + 1); } };
+    walk(0, 0); return can.map(v => v === 3 ? 0 : v);
+  }
+  // Próximo paso lógico: la línea que aporta más casillas; prefiere las que pintan
+  function nonoStep(c, rows, cols, n) {
+    let best = null; for (const d of [0, 1]) for (let i = 0; i < n; i++) { const at = range(n).map(k => d ? k * n + i : i * n + k), r = nonoLine(at.map(a => c[a]), (d ? cols : rows)[i]); if (!r) continue; const cells = at.map((a, k) => [a, r[k]]).filter(([a, s]) => s && !c[a]), sc = cells.reduce((t, [, s]) => t + (s === 1 ? 10 : 1), 0); if (sc && (!best || sc > best.sc)) best = { d, i, cells, sc }; } return best;
+  }
+
+  return { runs, nonoLine, nonoStep, slide, slideMoves, slideBest, spawn, plain, wordMark, rng, ri, shuffle, range, around, boxOf, sudokuSolve, sudokuGrade, sudoku, queensSolve, queensGrade, queens, trace, sums, sumMerge, sumMoves, sumSolve, shapeOf, patchOk, patchCount, patches, minesDim, mines, DIRS, rayOf, arrows, links, val, suit, red, soliRule, soliCards, soliOk, soliDo, soliPlay, solitaire, PC, pyraOpen, pyraCard, pyraOk, pyraDo, pyraMoves, pyraPlay, pyramid, flaskRun, flaskOk, flaskPour, flaskDone, flaskMoves, flaskSolve, flasks, mahjongNet, mahjongFree, mahjongDeal, mahjongPairs, mahjongPlay, mahjong, cellsOf, kicks, fits, COLS, ROWS, SHAPES };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

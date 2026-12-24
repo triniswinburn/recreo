@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'mahjong', 'frascos'];
+const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos'];
 const LV = ['Suave', 'Media', 'Intensa', 'Experta', , 'Maestra', 'Élite', 'Leyenda'];
 // El 4 es el modo Sin fin de Bloques; los niveles van en este orden
 const LADDER = [0, 1, 2, 3, 5, 6, 7], SHOWN = [...LADDER, 4];
@@ -151,6 +151,7 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
+    nono: () => { const m = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']; return m.map((r, y) => [...r].map((c, x) => sq(38 + x * 22, 38 + y * 22, c === 'X' ? k : w(.6), 20)).join('')).join('') + [2, 4, 4, 4, 2].map((v, i) => tx(48 + i * 22, 30, v, k, 16)).join('') + ['1 1', 5, 5, 3, 1].map((v, i) => tx(18, 54 + i * 22, v, k, 16)).join(''); },
     dosmil: () => [[0, 0, 2, .75], [1, 0, 8, .5], [0, 1, 4, .62]].map(([x, y, t, o]) => sq(x * 76, y * 76, w(o), 70) + tx(x * 76 + 35, y * 76 + 47, t, k, 34)).join('') + sq(76, 76, k, 70) + tx(111, 123, '16', '#ffd55e', 34),
     palabra: () => ['LUNAR', 'JUEGO'].map((t, y) => [...t].map((c, x) => { const s = y ? 2 : x === 1 ? 2 : 0; return y ? `<rect x="${x * 30}" y="78" width="28" height="34" rx="3" fill="${k}"/>` + tx(x * 30 + 14, 102, c, '#fff', 20) : `<rect x="${x * 30}" y="38" width="28" height="34" rx="3" fill="${s ? k : w(.6)}"/>` + tx(x * 30 + 14, 62, c, s ? '#fff' : k, 20); }).join('')).join(''),
     sudoku: () => { const v = [5, '', 8, 1, '', 2, '', 6, 7, '', 3, '', '', 9, '', 4]; return G((x, y, i) => sq(x * 38, y * 38, i === 5 ? k : v[i] ? w(.62) : w(.28)) + (v[i] ? tx(x * 38 + 17, y * 38 + 25, v[i], i === 5 ? '#ffd55e' : k) : '')); },
@@ -181,6 +182,7 @@ const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  nono: ['los nonogramas japoneses', ''],
   dosmil: ['2048, de Gabriele Cirulli', 'Basado en 1024 y Threes.'], palabra: ['Wordle, de Josh Wardle', ''],
   frascos: ['los juegos de ordenar líquidos', 'Como Water Sort Puzzle.'],
   reinas: ['Queens, de LinkedIn', 'De la familia de puzles Star Battle.'], sudoku: ['Sudoku', 'Puzle clásico. Su versión moderna se atribuye a Howard Garns y la popularizó Nikoli.'],
@@ -189,7 +191,7 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle' };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -216,6 +218,7 @@ $('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = sett
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  nono: 'Sigue los números y aparece un dibujo',
   dosmil: 'Desliza y junta números iguales', palabra: 'Adivina la palabra secreta',
   frascos: 'Vierte y ordena los colores',
   reinas: 'Una reina por fila, columna y color', sudoku: 'Completa la grilla sin repetir números', trazo: 'Une los números con una sola línea', bloques: 'Encaja las piezas y limpia filas',
