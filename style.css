@@ -14,10 +14,10 @@ button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 svg{display:block}
 .sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.view{min-height:100%;padding:0 max(16px,4vw)}
+.view{padding:0 max(16px,4vw)}
 .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;transition:background .2s,transform .25s var(--spring)}
 .ic svg,.tool svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tx{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:5px;font-size:16px;font-weight:600;flex:none;transition:background .2s}.tx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tx:hover{background:color-mix(in srgb,currentColor 11%,transparent)}.top .tx{margin-right:-12px}
+.tx{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border-radius:5px;font-size:16px;font-weight:600;flex:none;transition:background .2s}.tx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tx:hover{background:color-mix(in srgb,currentColor 11%,transparent)}
 .ic:hover{background:color-mix(in srgb,currentColor 12%,transparent)}.ic:active{transform:scale(.88)}
 .in>*{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
@@ -26,9 +26,7 @@ svg{display:block}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
 
 /* Inicio */
-#home{max-width:1240px;margin:auto;display:flex;flex-direction:column;padding-bottom:0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 16px}
-.top h1{font-size:clamp(34px,5vw,46px);font-weight:700;line-height:1;letter-spacing:-.015em}
+#home{max-width:1240px;display:flex;flex-direction:column;padding-bottom:0}
 .tile{position:relative;overflow:hidden;border-radius:10px;background:var(--a);color:var(--on);text-align:left;padding:20px 22px;display:flex;flex-direction:column;align-items:flex-start;transition:transform .45s var(--spring),box-shadow .4s}
 .tile b{font-size:clamp(23px,2.2vw,29px);font-weight:700;line-height:1.1;letter-spacing:-.005em}
 .tile .art{position:absolute;right:18px;bottom:18px;width:min(52%,136px);overflow:visible;transition:transform .7s var(--ease)}
@@ -49,7 +47,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 
 /* Elegir dificultad */
 #setup,#done{background:var(--a);color:var(--on);position:relative;overflow:clip}
-.wrap{max-width:1040px;margin:auto;min-height:100%;display:flex;flex-direction:column;padding:12px 0 28px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;padding:12px 0 28px}
 #setup,#done{display:flex;flex-direction:column}.wrap{width:100%;flex:1}
 .bar{display:flex;align-items:center;gap:4px;margin-left:-10px}
 .cols{flex:1;display:grid;grid-template-columns:1fr 1.05fr;gap:24px 64px;align-items:center}
@@ -76,7 +74,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 @keyframes grow{from{transform:scaleY(0)}}
 
 /* Juego */
-#play{min-height:100%;padding:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);max-width:1160px;margin:auto;overflow:clip}
+#play{padding:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);max-width:1240px;overflow:clip}
 .head{display:flex;align-items:center;gap:6px;padding:8px 12px}
 .head h1{font-size:21px;font-weight:700;line-height:1.1}.head h1 small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
 #clock{margin-left:auto;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;height:44px;padding:0 10px;border-radius:6px}
@@ -98,7 +96,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .pad button{height:54px;border-radius:6px;background:var(--cell);font-size:25px;font-weight:600;transition:background .2s,transform .3s var(--spring),opacity .3s}
 .pad button:hover{background:var(--a);color:var(--on)}.pad button:active{transform:scale(.88)}.pad .full{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px}
 @media(min-width:860px){
-#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 330px;column-gap:24px;padding:0 20px 20px}.head{grid-column:1/-1}
+#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 330px;column-gap:24px;padding:0 4vw 20px}.head{grid-column:1/-1;padding:4px 0 8px}.head .tx:last-child{margin-right:-12px}
 .side{justify-content:center;gap:18px}.pad{grid-template-columns:repeat(3,1fr)}.pad button{height:64px}.tools{flex-wrap:wrap}.tool{flex:1 0 28%}#msg{min-height:52px}}
 
 /* Sudoku: cada caja es un panel suave; lo que escribes enciende la casilla */
@@ -271,7 +269,6 @@ dialog .cta{width:100%;margin-top:16px;height:52px;background:var(--a);color:var
 @media(max-width:859px){
 .grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(212px,auto);gap:10px}.fav{right:2px;top:3px}.fav svg{width:19px;height:19px}.tile b{max-width:calc(100% - 14px)}.tile{padding:16px 17px;border-radius:9px}
 .tile .art{width:90px;right:13px;bottom:14px}.tile .ds{font-size:14px;margin-top:3px}
-.top{padding-top:12px}
 .cols{grid-template-columns:1fr;gap:18px;align-content:start;padding-top:4px}.hero{position:relative}.hero .art{position:absolute;right:0;top:2px;width:104px;pointer-events:none;margin:0;z-index:0}.hero h1,.hero p{position:relative;z-index:1}.hero p{max-width:24ch;font-size:17px}
 .lv label{padding:6px 16px;min-height:52px}.lv small{font-size:14px}#setup .btns{position:sticky;bottom:0;padding:10px 0 14px;margin:8px 0 -28px;background:var(--a);z-index:2}}
 @media(max-width:480px){footer{grid-template-columns:1fr}footer nav{margin:0 -14px}.key{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.key div{flex-direction:column;gap:3px;font-size:14px}.tool{font-size:13px}.tools{gap:4px}}@media(max-width:400px){.pad button{font-size:22px}}
@@ -309,6 +306,20 @@ dialog{max-height:calc(100dvh - 24px);overflow:auto}dialog .btns .cta{width:auto
 .hc .que .dot{width:22%;height:22%;background:#0c2326}.hc .tile{box-shadow:inset 0 0 0 3px #0c2326}.hc .lv label{background:#fff}.hc .card>div{box-shadow:0 0 0 2px #0c2326}.hc .card.shut>div{background:#c9d6d3}.hc .card:not(.shut).up>div{background:#fff}
 /* Celular acostado: controles al costado */
 @media(max-width:859px) and (orientation:landscape) and (max-height:520px){#play{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;column-gap:10px}.head{grid-column:1/-1;padding:2px 12px}.stage{min-height:max(200px,var(--mh,0px))}.side{align-self:start;position:sticky;top:0;padding:4px 12px 8px;gap:8px}.tools{flex-wrap:wrap}.tool{flex:1 0 28%}.pad{grid-template-columns:repeat(5,1fr)}.pad button{height:46px}}
+/* Encabezado: el logo y Todos los juegos vuelven a la biblioteca desde cualquier pantalla */
+body{display:flex;flex-direction:column}.view{flex:1 0 auto;width:100%}
+#site{flex:none;width:100%;color:var(--ink)}#site{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px max(16px,calc((100vw - 1240px)/2 + 4vw),4vw)}
+#logo{display:flex;align-items:center;gap:10px;min-height:44px;font-size:23px;font-weight:700;letter-spacing:-.015em;line-height:1;border-radius:5px}#logo svg{width:32px;height:32px;overflow:visible}
+.hopp{transition:translate .35s var(--spring)}#logo:hover .hopp{translate:0 -3px}
+#site nav{display:flex;margin-right:-12px}#site .g{display:none}#site .g path{fill:currentColor;stroke:none}
+body[data-v=home] #lib{display:none}body[data-v=home] #site{padding-block:16px 14px}body[data-v=home] #logo{font-size:clamp(32px,4vw,40px);gap:13px}body[data-v=home] #logo svg{width:clamp(38px,4.4vw,46px);height:auto}
+body:is([data-v=setup],[data-v=done]) #site{background:var(--a);color:var(--on)}
+#home,#play{margin:0 auto}#fv{margin:8px 0 0 -12px}
+@media(max-width:859px){body:not([data-v=home]) #cfg{display:none}body[data-v=play] #site{padding-block:2px 0}body[data-v=play] #logo{font-size:19px;gap:8px}body[data-v=play] #logo svg{width:26px;height:26px}.head{padding:2px 16px 6px;gap:2px}.head .tx{padding:0 9px}.head .tx:last-child{margin-right:-9px}}
+@media(max-width:859px){body[data-v=play] #site{padding-inline:16px}}
+@media(max-width:374px){.head h1{font-size:18px}.strip{gap:6px}.strip canvas{zoom:.78}.strip button{padding:0 8px;font-size:14px}.head h1 small{font-size:13px}#clock{font-size:17px;padding:0 5px}.head .tx{padding:0 6px;font-size:15px}.head .tx:last-child{margin-right:-6px}.hero .art{display:none}}
+@media(max-width:859px) and (max-height:640px){body[data-v=play] :is(#logo,#site .tx,.head .tx,#clock){min-height:36px;height:36px}.head{padding-bottom:2px}.tool{min-height:44px}.tool svg{width:18px;height:18px}.side{gap:7px;padding:4px 14px 8px}.abc,.pad{gap:4px}.stage{min-height:max(220px,var(--mh,0px))}}
+@media(max-width:859px) and (max-height:520px){#site,body[data-v=play] #site{padding-block:0}#logo,#site .tx{min-height:36px}}
 @media(max-width:374px){.tile{padding:15px 14px}.tile b{font-size:21px}.fav{right:-2px}.tile .art{width:82px;right:11px}.stage{margin:4px}.tools{flex-wrap:wrap}.tool{flex:1 0 30%}}
 @media(forced-colors:active){.board,.tile,.lv,.key,.bars{forced-color-adjust:none}}
 .calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}

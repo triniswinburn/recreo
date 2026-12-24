@@ -9,16 +9,17 @@
 <meta name="description" content="Dieciséis juegos mentales en español, con siete dificultades y récords propios.">
 <meta property="og:title" content="Recreo">
 <meta property="og:description" content="Dieciséis juegos mentales en español, con siete dificultades y récords propios.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c2326'/%3E%3Crect x='6' y='6' width='9' height='9' rx='3' fill='%23ffd55e'/%3E%3Crect x='17' y='6' width='9' height='9' rx='3' fill='%23ff9fc9'/%3E%3Crect x='6' y='17' width='9' height='9' rx='3' fill='%2374c9ff'/%3E%3Crect x='17' y='17' width='9' height='9' rx='3' fill='%236fe0b0'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width='32' height='32' rx='5' fill='%230c2326'/%3E%3Crect x='6' y='6' width='9' height='9' rx='1.5' fill='%23ffd55e'/%3E%3Crect x='6' y='17' width='9' height='9' rx='1.5' fill='%2374c9ff'/%3E%3Crect x='17' y='17' width='9' height='9' rx='1.5' fill='%236fe0b0'/%3E%3Crect x='17.500' y='4.500' width='9' height='9' rx='1.5' fill='%23ff9fc9' transform='rotate(14 22 9)'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
-<body>
+<body data-v="home">
+<header id="site">
+  <button id="logo" type="button" aria-label="Recreo, ir a todos los juegos"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#0c2326"/><rect x="6" y="6" width="9" height="9" rx="1.5" fill="#ffd55e"/><rect x="6" y="17" width="9" height="9" rx="1.5" fill="#74c9ff"/><rect x="17" y="17" width="9" height="9" rx="1.5" fill="#6fe0b0"/><rect class="hopp" x="17.500" y="4.500" width="9" height="9" rx="1.5" fill="#ff9fc9" transform="rotate(14 22 9)"/></svg><span>Recreo</span></button>
+  <nav aria-label="Principal"><button class="tx" id="lib" type="button">Todos los juegos</button><button class="tx" id="cfg" type="button">Ajustes</button></nav>
+</header>
 <main id="home" class="view">
-  <header class="top">
-    <h1>Recreo</h1>
-    <button class="tx" id="cfg">Ajustes</button>
-  </header>
+  <h1 class="sr">Recreo, juegos mentales</h1>
   <section class="bento" id="bento" aria-label="Juegos"></section>
   <footer>
     <div class="who"><strong>Recreo</strong><span id="sum"></span></div>
@@ -33,13 +34,13 @@
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="live" class="sr" aria-live="polite"></div>
 <dialog id="help" aria-labelledby="helpT"></dialog>
-<script src="bank.js?v=13"></script>
-<script src="engine.js?v=13"></script>
-<script src="games.js?v=13"></script>
-<script src="cards.js?v=13"></script>
-<script src="dibujos.js?v=13"></script>
-<script src="letras.js?v=13"></script>
-<script src="app.js?v=13"></script>
-<script src="lexico.js?v=13" async></script>
+<script src="bank.js?v=14"></script>
+<script src="engine.js?v=14"></script>
+<script src="games.js?v=14"></script>
+<script src="cards.js?v=14"></script>
+<script src="dibujos.js?v=14"></script>
+<script src="letras.js?v=14"></script>
+<script src="app.js?v=14"></script>
+<script src="lexico.js?v=14" async></script>
 </body>
 </html>

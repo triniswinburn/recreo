@@ -69,7 +69,7 @@ palabra: {
   init: () => ({ g: [], c: '', h: [] }),
   mount(ctx) {
     const { p } = ctx, L = p.w.length, b = ctx.board, V = () => ctx.v, K = {}; let busy = false, dead = false;
-    b.className = 'board fresh pal'; b.style.setProperty('--w', L); b.style.setProperty('--h', p.t); b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', `Palabra de ${L} letras, ${p.t} intentos`); b.parentElement.style.setProperty('--mh', p.t * 34 + 'px');
+    b.className = 'board fresh pal'; b.style.setProperty('--w', L); b.style.setProperty('--h', p.t); b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', `Palabra de ${L} letras, ${p.t} intentos`); b.parentElement.style.setProperty('--mh', p.t * 27 + 'px');
     const cells = E.range(L * p.t).map(i => { const c = $h('div', 'c'); c.setAttribute('role', 'img'); c.style.setProperty('--x', i % L); c.style.setProperty('--y', (i / L) | 0); c.append($h('span')); b.append(c); return c; });
     setTimeout(() => b.classList.remove('fresh'), 1200);
     const SAY = ['no está', 'en otro lugar', 'en su lugar'];

@@ -115,7 +115,7 @@ function testSound(tried = []) {
 /* ---------- Transición: el color del juego inunda la pantalla ---------- */
 let view = 'home', cur = null, picked = 0, floodJob = 0;
 const VIEWS = ['home', 'setup', 'play', 'done'];
-function show(v) { view = v; VIEWS.forEach(k => $('#' + k).hidden = k !== v); scrollTo(0, 0); }
+function show(v) { view = v; document.body.dataset.v = v; if (cur) $('#site').style.setProperty('--a', GAMES[cur].color); VIEWS.forEach(k => $('#' + k).hidden = k !== v); scrollTo(0, 0); }
 const rectOf = el => { const r = el?.getBoundingClientRect?.(); return r && r.width ? r : null; };
 const inset = r => `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 10px)`;
 const FULL = 'inset(0px 0px 0px 0px round 0px)';
@@ -151,7 +151,7 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
-    nono: () => { const m = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']; return m.map((r, y) => [...r].map((c, x) => sq(38 + x * 22, 38 + y * 22, c === 'X' ? k : w(.6), 20)).join('')).join('') + [2, 4, 4, 4, 2].map((v, i) => tx(48 + i * 22, 30, v, k, 16)).join('') + ['1 1', 5, 5, 3, 1].map((v, i) => tx(18, 54 + i * 22, v, k, 16)).join(''); },
+    nono: () => { const m = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']; return m.map((r, y) => [...r].map((c, x) => sq(38 + x * 22, 38 + y * 22, c === 'X' ? k : w(.6), 20)).join('')).join('') + [2, 4, 4, 4, 2].map((v, i) => tx(48 + i * 22, 30, v, k, 16)).join('') + [1, 5, 5, 3, 1].map((v, i) => tx(25, 54 + i * 22, v, k, 16)).join('') + tx(8, 54, 1, k, 16); },
     dosmil: () => [[0, 0, 2, .75], [1, 0, 8, .5], [0, 1, 4, .62]].map(([x, y, t, o]) => sq(x * 76, y * 76, w(o), 70) + tx(x * 76 + 35, y * 76 + 47, t, k, 34)).join('') + sq(76, 76, k, 70) + tx(111, 123, '16', '#ffd55e', 34),
     palabra: () => ['LUNAR', 'JUEGO'].map((t, y) => [...t].map((c, x) => { const s = y ? 2 : x === 1 ? 2 : 0; return y ? `<rect x="${x * 30}" y="78" width="28" height="34" rx="3" fill="${k}"/>` + tx(x * 30 + 14, 102, c, '#fff', 20) : `<rect x="${x * 30}" y="38" width="28" height="34" rx="3" fill="${s ? k : w(.6)}"/>` + tx(x * 30 + 14, 62, c, s ? '#fff' : k, 20); }).join('')).join(''),
     sudoku: () => { const v = [5, '', 8, 1, '', 2, '', 6, 7, '', 3, '', '', 9, '', 4]; return G((x, y, i) => sq(x * 38, y * 38, i === 5 ? k : v[i] ? w(.62) : w(.28)) + (v[i] ? tx(x * 38 + 17, y * 38 + 25, v[i], i === 5 ? '#ffd55e' : k) : '')); },
@@ -171,6 +171,7 @@ const art = g => {
   return `<svg class="art" viewBox="-2 -2 152 152" aria-hidden="true">${A[g]()}</svg>`;
 };
 const I = {
+  lib: '<path d="M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z"/>',
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/>', bulb: '<path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.7.600-1 1.300-1 2h-5c0-.7-.3-1.400-1-2z"/>', redo: '<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>', help: '<path d="M9 9a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 1.900M12 17.500v.01"/><circle cx="12" cy="12" r="9.500"/>',
   son: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', soff: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
@@ -215,6 +216,8 @@ function wipe() {
   h.querySelector('#yes').onclick = () => { if (P) { P.over = true; P.api?.destroy?.(); P = null; } S = { ...blank(), ep: Date.now(), set: { ...S.set, ts: Date.now() } }; saveLocal(true); h.close(); cur = null; setHash(''); home(); show('home'); say('Progreso borrado'); $('#sum').textContent = 'Todo borrado. Partes de cero.'; };
 }
 $('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = settings;
+$('#lib').insertAdjacentHTML('afterbegin', ico('lib')); $('#lib').onclick = toHome;
+$('#logo').onclick = () => view === 'home' ? scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }) : toHome();
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
@@ -258,12 +261,12 @@ function bars(g, d) {
 }
 function setup(g) {
   const m = GAMES[g], el = $('#setup'), sv = savedOf(g), adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
-  el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button><button class="tx" id="fv" aria-pressed="${isFav(g)}">${STAR}Favorito</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p>${art(g)}</div><div class="in">
+  el.innerHTML = `<div class="wrap"><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p><button class="tx" id="fv" style="--i:1" aria-pressed="${isFav(g)}">${STAR}Favorito</button>${art(g)}</div><div class="in">
   <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
   <div id="hs" style="--i:1"></div><div class="btns" style="--i:2"><button class="cta" id="go"></button></div></div></div></div>`;
   const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? `Continuar en ${mmss(sv.t)}` : picked === 4 ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
   upd(); el.querySelector('.lv').onchange = e => { picked = +e.target.value; snd(picked * 2); upd(); };
-  el.querySelector('#bk').onclick = toHome; $('#fv').onclick = () => { toggleFav(g); $('#fv').setAttribute('aria-pressed', isFav(g)); }; $('#go').onclick = () => toPlay(g, picked, sv && sv.d === picked);
+  $('#fv').onclick = () => { toggleFav(g); $('#fv').setAttribute('aria-pressed', isFav(g)); }; $('#go').onclick = () => toPlay(g, picked, sv && sv.d === picked);
 }
 
 /* ---------- Partida ---------- */
@@ -273,7 +276,7 @@ function start(g, d, resume) {
   P = { g, d, id: Math.random(), t: ok ? sv.t : 0, h: ok ? sv.h : 0, hist: ok ? sv.hist || [] : [], over: false, asking: false, paused: false, seen: performance.now(), lvl: x.w + 1 };
   const p = ok ? sv.p : m.make(E.rng(`${g}-${d}-${x.w + 1}-${x.k}${g === 'bloques' ? '-' + Date.now() : ''}`), d, x.w + x.k);
   const el = $('#play'); el.style.setProperty('--a', m.color);
-  el.innerHTML = `<header class="head"><button class="ic" id="bk" aria-label="Salir, la partida queda guardada">${ico('back')}</button><h1>${m.name}<small>${lvName(g, d)}${d !== 4 ? `, nivel ${P.lvl}` : ''}</small></h1><button id="clock" aria-label="Mostrar u ocultar el tiempo"></button><button class="tx" id="how">Ayuda</button></header><div class="stage"><div class="board"></div></div><div class="side"><div id="msg" role="status"></div><div id="ctl"></div><div class="tools" id="tools"></div></div>`;
+  el.innerHTML = `<header class="head"><h1>${m.name}<small>${lvName(g, d)}${d !== 4 ? `, nivel ${P.lvl}` : ''}</small></h1><button id="clock" aria-label="Mostrar u ocultar el tiempo"></button><button class="tx" id="bk" title="La partida queda guardada">Niveles</button><button class="tx" id="how">Ayuda</button></header><div class="stage"><div class="board"></div></div><div class="side"><div id="msg" role="status"></div><div id="ctl"></div><div class="tools" id="tools"></div></div>`;
   $('#ctl').style.cssText = 'display:grid;gap:10px';
   const me = P, msg = $('#msg'), alive = f => (...a) => P === me && f(...a); let base = '', mt;
   me.ctx = {
@@ -339,9 +342,9 @@ function finish(won, from, o) {
   setTimeout(async () => {
     if (P !== me) return; const job = ++floodJob, end = await sweep(GAMES[g].color, circle(from), circle(from, 1), 700); if (job !== floodJob) return;
     const r2 = rank(g), nd = up ? adv : d, el = $('#done'); el.style.setProperty('--a', GAMES[g].color);
-    el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button></div><div class="fin in"><div class="big${o.big ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
+    el.innerHTML = `<div class="wrap"><div class="fin in"><div class="big${o.big ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
     leave(); show('done'); setHash(g + '-fin'); end(); if (won) confetti(from); requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector('.rank i')?.style.setProperty('--v', Math.max(.02, r2.v)))); el.querySelector('h1').focus({ preventScroll: true }); say(`${h}. ${s}`);
-    el.querySelector('#bk').onclick = toHome; $('#nx').onclick = () => toPlay(g, nd);
+    $('#nx').onclick = () => toPlay(g, nd);
   }, won ? (calm() ? 100 : 420) : 700);
 }
 function confetti() {
