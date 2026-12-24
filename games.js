@@ -7,6 +7,8 @@ const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4" stro
 const MINE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#0c2326" stroke-width="2.200" stroke-linecap="round"/><circle cx="12" cy="12" r="6.500" fill="#0c2326"/><circle cx="9.800" cy="9.800" r="1.700" fill="#fff"/></svg>';
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const xy = (i, w) => [i % w, (i / w) | 0];
+// Camino con esquinas curvas: puntos [x, y] unidos por tramos rectos, radio r
+const curvy = (q, r) => { let o = `M${q[0]}`; for (let i = 1; i < q.length - 1; i++) { const [a, b, c] = [q[i - 1], q[i], q[i + 1]], k = z => { const l = Math.hypot(z[0] - b[0], z[1] - b[1]) || 1, t = Math.min(r, l / 2) / l; return [b[0] + (z[0] - b[0]) * t, b[1] + (z[1] - b[1]) * t]; }; o += `L${k(a)}Q${b} ${k(c)}`; } return o + `L${q[q.length - 1]}`; };
 const where = (i, w) => `Fila ${((i / w) | 0) + 1}, columna ${i % w + 1}`;
 
 /* Grilla accesible: botones, foco con flechas, toque y arrastre.
@@ -352,11 +354,11 @@ const GAMES = {
       const g = grid(ctx, n, n, 'tra', { tap: i => { begin(); reach(i); commit(); }, arrow: (i, j) => { if (ctx.locked()) return false; const a = V(); if (a[a.length - 1] !== i) { g.focus(a[a.length - 1]); return false; } begin(); const r = go(j); commit(); if (!r) replay(g.cells[i], 'shake'); return r; },
         start: i => { begin(); if (V().includes(i)) go(i); else reach(i); }, move: i => { if (i >= 0) reach(i); }, end: () => commit() });
       p.pts.forEach((c, k) => g.cells[c].append($h('span', '', k + 1)));
-      const pt = i => { const [x, y] = xy(i, n); return (x + .5) + ',' + (y + .5); };
+      const pt = i => { const [x, y] = xy(i, n); return [x + .5, y + .5]; };
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', `0 0 ${n} ${n}`);
-      svg.innerHTML = '<polyline class="ln"/>' + p.walls.map(s => { const [a] = s.split('-').map(Number), b = +s.split('-')[1], [x, y] = xy(b, n); return b === a + 1 ? `<path class="wl" d="M${x} ${y + .08}v.84"/>` : `<path class="wl" d="M${x + .08} ${y}h.84"/>`; }).join('');
+      svg.innerHTML = '<path class="ln"/>' + p.walls.map(s => { const [a] = s.split('-').map(Number), b = +s.split('-')[1], [x, y] = xy(b, n); return b === a + 1 ? `<path class="wl" d="M${x} ${y + .08}v.84"/>` : `<path class="wl" d="M${x + .08} ${y}h.84"/>`; }).join('');
       ctx.board.append(svg);
-      function draw() { const a = V(); svg.firstChild.setAttribute('points', (a.length < 2 ? [a[0], a[0]] : a).map(pt).join(' ')); g.cells.forEach((c, i) => { const k = a.indexOf(i), m = p.pts.indexOf(i); c.classList.toggle('on', k >= 0); c.classList.toggle('now', k === a.length - 1); c.setAttribute('aria-label', `${where(i, n)}${m >= 0 ? ', número ' + (m + 1) : ''}: ${k < 0 ? 'libre' : 'en el trazo'}`); }); ctx.say(`${N - a.length} casillas por cubrir`, true); }
+      function draw() { const a = V(); svg.firstChild.setAttribute('d', curvy((a.length < 2 ? [a[0], a[0]] : a).map(pt), .46)); g.cells.forEach((c, i) => { const k = a.indexOf(i), m = p.pts.indexOf(i); c.classList.toggle('on', k >= 0); c.classList.toggle('now', k === a.length - 1); c.setAttribute('aria-label', `${where(i, n)}${m >= 0 ? ', número ' + (m + 1) : ''}: ${k < 0 ? 'libre' : 'en el trazo'}`); }); ctx.say(`${N - a.length} casillas por cubrir`, true); }
       function check() { const a = V(); if (a.length === N && a[N - 1] === p.pts[p.pts.length - 1]) ctx.win(g.cells[a[N - 1]]); else if (a[a.length - 1] === p.pts[p.pts.length - 1]) ctx.say('Llegaste al final, pero quedan casillas sin cubrir.'); }
       draw();
       return { draw, hint() { ctx.push(); const a = V(); let k = 0; while (k < a.length && a[k] === p.sol[k]) k++; const back = k < a.length; ctx.v.path = p.sol.slice(0, Math.min(N, k + 3)); draw(); g.flash(ctx.v.path[ctx.v.path.length - 1]); ctx.say(back ? 'Volví a donde el camino se desvió y avancé un poco.' : 'Avancé tres casillas.'); check(); } };

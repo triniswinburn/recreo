@@ -135,7 +135,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 /* Trazo */
 .tra .c{border-radius:7%}.tra .c.on{background:color-mix(in oklab,var(--a) 26%,var(--bg))}
 .tra svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1;fill:none;stroke-linecap:square;stroke-linejoin:miter}
-.tra{--tl:light-dark(#1f86cc,var(--a))}.tra .ln{stroke:var(--tl);stroke-width:.56}.tra .wl{stroke-linecap:butt;stroke:var(--ink);stroke-width:.1}
+.tra{--tl:light-dark(#1f86cc,var(--a))}.tra .ln{stroke-linecap:round;stroke-linejoin:round;stroke:var(--tl);stroke-width:.56}.tra .wl{stroke-linecap:butt;stroke:var(--ink);stroke-width:.1}
 .tra .hd{fill:var(--tl);stroke:var(--ink);stroke-width:.07;transition:cx .12s,cy .12s}
 .tra .c span{z-index:2;width:74%;aspect-ratio:1;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:.82em;font-weight:700;transition:transform .3s var(--spring)}
 .tra .c.on span{background:var(--on);color:#fff}.tra .c.now span{transform:scale(1.12)}
