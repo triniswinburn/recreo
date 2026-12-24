@@ -1,4 +1,4 @@
-/* Rivales de la IA: Cuatro en línea, Ajedrez, Memorice, Puntos y cajas, y Letras. Reglas y búsqueda propias, sin interfaz y sin conexión.
+/* Rivales de la IA: Cuatro en línea, Ajedrez, Memorice, Puntos y cajas, Reversi y Letras. Reglas y búsqueda propias, sin interfaz y sin conexión.
    Cada nivel combina cuánto mira hacia adelante con cuánto se equivoca. */
 const IA = (() => {
   const now = () => (typeof performance !== 'undefined' ? performance : Date).now(), LATE = {};
@@ -174,8 +174,30 @@ const IA = (() => {
   const shake = rnd => { for (;;) { const t = range(16).map(() => BAG[Math.floor(rnd() * BAG.length)]), v = t.filter(c => 'aeiou'.includes(c)).length; if (v < 6 || v > 9 || t.filter(c => c === 'q').length > 1) continue; return t.map(c => c === 'q' ? 'qu' : c); } };
   const wordPts = w => [0, 0, 0, 1, 1, 2, 3, 5][Math.min(7, w.length)];
 
+  /* ---------- Reversi: 8 por 8, 1 y -1 ---------- */
+  const revFlips = (b, i, p) => { const o = []; if (b[i]) return o; for (const r of RAY[i]) { let k = 0; while (k < r.length && b[r[k]] === -p) k++; if (k && k < r.length && b[r[k]] === p) for (let j = 0; j < k; j++) o.push(r[j]); } return o; };
+  const revMoves = (b, p) => { const o = []; for (let i = 0; i < 64; i++) if (!b[i] && revFlips(b, i, p).length) o.push(i); return o; };
+  const revStart = first => { const b = Array(64).fill(0); b[28] = b[35] = first; b[27] = b[36] = -first; return b; };
+  const RW = T('120 -25 18 8 8 18 -25 120 -25 -45 -4 -4 -4 -4 -45 -25 18 -4 12 3 3 12 -4 18 8 -4 3 2 2 3 -4 8 8 -4 3 2 2 3 -4 8 18 -4 12 3 3 12 -4 18 -25 -45 -4 -4 -4 -4 -45 -25 120 -25 18 8 8 18 -25 120');
+  const revDiff = (b, p) => { let s = 0; for (const q of b) s += q; return s * p; };
+  function revRate(b, p) { let s = 0; for (let i = 0; i < 64; i++) if (b[i]) s += (RW[i] < 0 && b[RW[i] === -45 ? (i < 32 ? 0 : 56) + (i % 8 < 4 ? 0 : 7) : i] === b[i] && RW[i] === -45 ? 8 : RW[i]) * b[i]; return s * p + 9 * (revMoves(b, p).length - revMoves(b, -p).length); }
+  function revDig(b, p, d, lo, hi, full) {
+    if (!(++nodes & 63) && now() > stop) throw LATE; if (d <= 0 && !full) return revRate(b, p);
+    const l = revMoves(b, p); if (!l.length) { if (!revMoves(b, -p).length) return revDiff(b, p) * 1000; return -revDig(b, -p, d - 1, -hi, -lo, full); }
+    l.sort((x, y) => RW[y] - RW[x]); for (const i of l) { const f = revFlips(b, i, p); b[i] = p; for (const k of f) b[k] = p; let s; try { s = -revDig(b, -p, d - 1, -hi, -lo, full); } finally { b[i] = 0; for (const k of f) b[k] = -p; } if (s > lo) { lo = s; if (lo >= hi) break; } } return lo;
+  }
+  const REV = [{ d: 0, slip: .55 }, { d: 1, slip: .45 }, { d: 1, slip: .15 }, { d: 2, slip: .08 }, null, { d: 3, slip: .04, end: 6 }, { d: 5, slip: 0, end: 10 }, { d: 12, slip: 0, end: 12 }];
+  function playRev(b0, p, lv, rnd = Math.random, ms = 650) {
+    const b = b0.slice(), L = REV[lv], l = revMoves(b, p).sort((x, y) => RW[y] - RW[x]); if (l.length < 2) return l[0] ?? -1; if (rnd() < L.slip) return l[Math.floor(rnd() * l.length)];
+    if (!L.d) return l.map(i => [revFlips(b, i, p).length + rnd(), i]).sort((x, y) => y[0] - x[0])[0][1]; // el que recién parte: come todo lo que puede
+    const root = (d, full) => { let lo = -1e9, pick = l[0]; for (const i of l) { const f = revFlips(b, i, p); b[i] = p; for (const k of f) b[k] = p; let s; try { s = -revDig(b, -p, d - 1, -1e9, -lo, full); } finally { b[i] = 0; for (const k of f) b[k] = -p; } if (s > lo) { lo = s; pick = i; } } return pick; };
+    const free = b.filter(q => !q).length; let best = l[0]; const t = now(); nodes = 0;
+    try { for (let d = Math.min(2, L.d); d <= L.d; d++) { stop = t + (free <= L.end ? ms * .35 : ms); best = root(d, false); const k = l.indexOf(best); l.splice(k, 1); l.unshift(best); } } catch (e) { if (e !== LATE) throw e; }
+    if (free <= (L.end || 0)) try { stop = now() + ms; best = root(99, true); } catch (e) { if (e !== LATE) throw e; } return best;
+  }
+
   const fen = f => { const [a, t, c, e, h] = f.split(' '), b = []; for (const q of a.replace(/\//g, '')) if (q > '0' && q < '9') b.push(...Array(+q).fill(0)); else { const i = 'PNBRQK'.indexOf(q.toUpperCase()) + 1; b.push(q < 'a' ? i : -i); } return { b, t: t === 'w' ? 1 : -1, c: [...'KQkq'].reduce((s, k, i) => s + (c.includes(k) ? 1 << i : 0), 0), e: e === '-' ? -1 : 'abcdefgh'.indexOf(e[0]) + (8 - e[1]) * 8, h: +h || 0 }; };
   const perft = (P, d) => { if (!d) return 1; let n = 0; for (const m of moves(P)) { const u = doIt(P, m); if (!check(P, -P.t)) n += perft(P, d - 1); undo(P, m, u); } return n; };
-  return { memoSee, memoFade, memoPick, net, left, closes, playDots, trail, bits, findAll, shake, wordPts, NEAR, land, four, play4, chess, legal, check, key, over, doIt, playC, from, to, promo, sort, fen, perft };
+  return { revFlips, revMoves, revStart, playRev, memoSee, memoFade, memoPick, net, left, closes, playDots, trail, bits, findAll, shake, wordPts, NEAR, land, four, play4, chess, legal, check, key, over, doIt, playC, from, to, promo, sort, fen, perft };
 })();
 if (typeof module !== 'undefined') module.exports = IA;

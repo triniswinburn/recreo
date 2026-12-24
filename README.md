@@ -1,6 +1,6 @@
 # Recreo
 
-Veintiún juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Cuatro en línea y Ajedrez.
+Veintidós juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -55,6 +55,7 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Letras | Boggle, de Allan Turoff |
 | Memorice | Juego tradicional |
 | Puntos y cajas | La Pipopipette, de Édouard Lucas |
+| Reversi | Clásico inglés del siglo XIX |
 | Ajedrez | Juego tradicional |
 | Mahjong | Mahjong solitario, creado por Brodie Lockard y popularizado como Shanghai |
 

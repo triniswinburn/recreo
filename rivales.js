@@ -1,4 +1,4 @@
-/* Contra la IA: Cuatro en línea, Ajedrez, Memorice, Puntos y cajas, y Letras. Las reglas y el rival están en ia.js.
+/* Contra la IA: Cuatro en línea, Ajedrez, Memorice, Puntos y cajas, Reversi y Letras. Las reglas y el rival están en ia.js.
    Figuras de ajedrez adaptadas de Material Design Icons (pictogrammers.com), licencia Apache 2.0. */
 const CHESSMEN = ['', 'M19 22H5V20H19V22M16 18H8L10.180 10H8V8H10.720L10.790 7.740C10.100 7.440 9.550 6.890 9.250 6.200C8.580 4.680 9.270 2.910 10.790 2.250C12.310 1.580 14.080 2.270 14.740 3.790C15.410 5.310 14.720 7.070 13.200 7.740L13.270 8H16V10H13.820L16 18Z',
   'M19,22H5V20H19V22M13,2C11.750,2 10.580,2.620 9.890,3.660L7,8L9,10L11.060,8.630C11.500,8.320 12.140,8.440 12.450,8.900C12.800,9.590 12.690,10.300 12.220,10.770L7.420,15.570C6.870,16.130 6.870,17.030 7.430,17.580C7.690,17.840 8.050,18 8.420,18H17V6A4,4 0 0,0 13,2Z',
@@ -211,6 +211,34 @@ Object.assign(GAMES, { memo: {
     const iv = setInterval(beat, 200); ready();
     return { draw() {}, left: () => V().left, noUndo: true, pausable: true, destroy() { dead = true; clearInterval(iv); clearTimeout(wait); }, hint() { if (!G || done) return; const v = V(), l = IA.findAll(v.t, words.common).filter(w => !v.f.includes(w)), w = l.find(q => q.length === 5) || l.find(q => q.length === 4) || l[0]; if (!w) return ctx.say('Ya encontraste todas las comunes.'); way = IA.trail(v.t, w).slice(0, 2); typed = ''; show(); ctx.say(`Hay una de ${w.length} letras que parte así.`); b.focus?.(); G.focus(way[1]); },
       key(e) { if (!G || done) return false; if (e.key === 'Enter' && (typed || way.length > 2)) { send(); return true; } if (e.key === 'Backspace') { if (typed) typed = typed.slice(0, -1); else way.pop(); if (typed) way = IA.trail(V().t, typed) || []; show(); return true; } if (e.key === 'Escape' && (typed || way.length)) { clear(); return true; } const ch = e.key.length === 1 ? E.plain(e.key.toLowerCase()) : ''; if (!/^[a-zñ]$/.test(ch) || typed.length > 7) return false; typed = (typed || text()) + ch; way = IA.trail(V().t, typed) || []; show(); return true; } };
+  }
+} });
+Object.assign(GAMES, { reversi: {
+  name: 'Reversi', color: '#8fd9c4', vs: true, desc: 'Encierra las fichas de la IA y conviértelas en tuyas.',
+  subs: ['Juega casi al azar', 'Se equivoca harto', 'Ya cuida las esquinas', 'Mira 2 jugadas adelante', , 'Mira 3 jugadas y calcula el final', 'Mira 5 jugadas y calcula el final', 'Lo mejor que puede'],
+  how: ['Pon una ficha de modo que las de la IA queden encerradas en línea entre dos tuyas: todas esas pasan a ser tuyas.', 'Los puntos muestran dónde puedes jugar. Si no puedes, pasas el turno.', 'Gana quien tiene más fichas al final. Un truco: las esquinas nunca se pueden dar vuelta.', 'Teclado: flechas y Enter.'],
+  make: (r, d) => ({ first: turnOf('reversi', d) }), init: p => ({ b: IA.revStart(p.first), t: p.first, l: -1 }),
+  mount(ctx) {
+    const { d } = ctx, b = ctx.board, V = () => ctx.v, mark = score(ctx); let els = [], job = 0, dead = false, done = false;
+    const G = grid(ctx, 8, 8, 'rev', { tap: i => mine(i), min: 40 }); b.setAttribute('aria-label', 'Tablero de Reversi, 8 por 8');
+    const coin = i => { const e = $h('div', 'cn'); e.style.setProperty('--x', i % 8); e.style.setProperty('--y', i >> 3); const n = $h('div'); n.append($h('i'), $h('i', 'ia')); e.append(n); b.append(e); return e; };
+    const has = w => V().b.filter(q => q === w).length;
+    function paint(go) { const v = V(); G.cells.forEach((c, i) => { const q = v.b[i], can = go.includes(i); c.classList.toggle('to', can); c.classList.toggle('last', i === v.l); c.setAttribute('aria-label', `${where(i, 8)}: ${q ? q > 0 ? 'tuya' : 'de la IA' : can ? 'libre, puedes jugar aquí' : 'libre'}`); }); mark(has(1), has(-1), done ? 0 : v.t); }
+    function draw() { clearTimeout(job); els.forEach(e => e?.remove()); els = V().b.map((q, i) => { if (!q) return null; const e = coin(i); e.classList.toggle('no', q < 0); return e; }); next(); }
+    function put(i) {
+      const v = V(), who = v.t, f = IA.revFlips(v.b, i, who); v.b[i] = who; v.l = i; v.t = -who; const e = els[i] = coin(i); e.classList.toggle('no', who < 0); e.classList.add('in'); snd(who > 0 ? 4 : 1, .08);
+      f.forEach(k => { const far = Math.max(Math.abs(k % 8 - i % 8), Math.abs((k >> 3) - (i >> 3))); v.b[k] = who; els[k].style.setProperty('--k', far); els[k].classList.toggle('no', who < 0); if (!calm()) setTimeout(() => { if (!dead) snd((who > 0 ? 5 : 0) + far, .035); }, far * 70); });
+      ctx.save(); next(who < 0 ? `La IA dio vuelta ${f.length} ${f.length === 1 ? 'ficha' : 'fichas'}. Te toca.` : '');
+    }
+    function next(t) {
+      if (done) return; const v = V(); let go = IA.revMoves(v.b, v.t);
+      if (!go.length) { if (!IA.revMoves(v.b, -v.t).length) return finale(); t = v.t > 0 ? 'No tienes jugadas y pasas. Sigue la IA.' : 'La IA no tiene jugadas y pasa. Te toca.'; v.t = -v.t; go = IA.revMoves(v.b, v.t); ctx.save(); }
+      paint(v.t > 0 ? go : []); if (v.t > 0) return ctx.say(t || (v.l < 0 ? 'Partes tú. Toca un punto.' : 'Te toca.'), true); ctx.say(t || (v.l < 0 ? 'Parte la IA.' : 'La IA está pensando.'), true); job = setTimeout(() => { if (!dead) put(IA.playRev(v.b, -1, d)); }, (calm() ? 300 : 900) + (t ? 900 : 0));
+    }
+    function finale() { done = true; paint([]); const a = has(1), z = has(-1); ctx.say('No quedan jugadas para nadie.', true); setTimeout(() => ctx.end(Math.sign(a - z), G.cells[Math.max(0, V().l)], { note: sumUp(a, z, 'fichas') }), calm() ? 0 : 1500); }
+    function mine(i) { if (done || V().t < 0) return; if (!IA.revFlips(V().b, i, 1).length) { snd(-3, .05); return ctx.say(V().b[i] ? 'Esa casilla está ocupada.' : 'Ahí no encierras ninguna. Prueba en un punto.'); } ctx.push(); put(i); }
+    draw();
+    return { draw, destroy() { dead = true; clearTimeout(job); }, hint() { if (done || V().t < 0) return; const i = IA.playRev(V().b, 1, 7), n = IA.revFlips(V().b, i, 1).length; G.flash(i); G.focus(i); ctx.say(`Te conviene aquí: das vuelta ${n}.`); } };
   }
 } });
 const cap = s => s[0].toUpperCase() + s.slice(1);

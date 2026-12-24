@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'letras', 'memo', 'cajas', 'cuatro', 'ajedrez'];
+const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'letras', 'memo', 'cajas', 'reversi', 'cuatro', 'ajedrez'];
 const LIVE = g => g === 'bloques' || GAMES[g].vs; // cada partida es distinta
 // Racha contra la IA: ganadas seguidas sin ayuda. Los empates y las ganadas con ayuda no la cortan
 const streak = r => { let n = 0; for (let i = r.length - 1; i >= 0 && r[i].w; i--) if (!r[i].h) n++; return n; };
@@ -156,7 +156,8 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
-    letras: () => G((x, y, i) => sq(x * 38, y * 38, [0, 5, 6, 11].includes(i) ? k : w(.6)) + tx(x * 38 + 17, y * 38 + 25, 'PSOLTAEIRMRANUDO'[i], [0, 5, 6, 11].includes(i) ? '#fff' : k)),
+    reversi: () => { const m = [0, 0, 2, 0, 0, 1, 2, 0, 1, 1, 1, 2, 0, 2, 0, 0]; return G((x, y, i) => sq(x * 38, y * 38, m[i] ? '#2c6f69' : '#4f938b', 35) + (m[i] ? `<circle cx="${x * 38 + 17.5}" cy="${y * 38 + 17.5}" r="13" fill="${['', '#ffd23f', '#ff6a5e'][m[i]]}"/>` + (m[i] === 2 ? `<circle cx="${x * 38 + 17.5}" cy="${y * 38 + 17.5}" r="6" fill="none" stroke="${k}" stroke-width="3"/>` : '') : '')); },
+    letras: () => G((x, y, i) => sq(x * 38, y * 38, [1, 2, 3].includes(i) ? k : w(.6)) + tx(x * 38 + 17, y * 38 + 25, 'PSOLTAEIRMRANUDO'[i], [1, 2, 3].includes(i) ? '#fff' : k)),
     memo: () => [[0, 0, 0], [52, 0, -1], [104, 0, 16], [0, 76, -1], [52, 76, 0], [104, 76, -1]].map(([x, y, f]) => `<rect x="${x}" y="${y}" width="44" height="66" rx="4" fill="${f < 0 ? k : '#fff'}"/>` + (f < 0 ? `<circle cx="${x + 22}" cy="${y + 33}" r="7" fill="${w(.35)}"/>` : `<path transform="translate(${x + 6} ${y + 17}) scale(1.35)" d="${FACES[f][1]}" fill="${f ? '#ff6a5e' : k}"/>`)).join(''),
     cajas: () => { const P = (x, y) => `${14 + x * 60} ${14 + y * 60}`; return `<path d="M14 14h60v60h-60z" fill="#ffd23f"/><path d="M74 74h60v60h-60z" fill="#ff6a5e"/>` + [[0, 0, 2, 0], [0, 1, 2, 1], [1, 2, 2, 2], [0, 0, 0, 1], [1, 0, 1, 2], [2, 1, 2, 2]].map(([a, b, c, e]) => `<path d="M${P(a, b)}L${P(c, e)}" stroke="${k}" stroke-width="8" stroke-linecap="round"/>`).join('') + E.range(9).map(i => `<circle cx="${14 + i % 3 * 60}" cy="${14 + (i / 3 | 0) * 60}" r="10" fill="${k}"/>`).join(''); },
     cuatro: () => { const m = [0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 2, 2, 1, 2, 1, 1]; return `<rect x="-2" y="-2" width="152" height="152" rx="5" fill="${k}"/>` + G((x, y, i) => `<circle cx="${17 + x * 38}" cy="${17 + y * 38}" r="15" fill="${['#2b4a4e', '#ffd23f', '#ff6a5e'][m[i]]}"/>` + (m[i] === 2 ? `<circle cx="${17 + x * 38}" cy="${17 + y * 38}" r="7" fill="none" stroke="${k}" stroke-width="3"/>` : '')); },
@@ -193,6 +194,7 @@ const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  reversi: ['Reversi, un juego inglés del siglo XIX', ''],
   letras: ['Boggle, de Allan Turoff', ''], memo: ['el memorice tradicional', ''], cajas: ['Puntos y cajas, de Édouard Lucas', ''],
   cuatro: ['Connect 4, de Howard Wexler', ''], ajedrez: ['el ajedrez tradicional', ''],
   nono: ['los nonogramas japoneses', ''],
@@ -204,7 +206,7 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional', letras: 'Boggle, de A. Turoff', memo: 'Tradicional', cajas: 'La Pipopipette, de É. Lucas' };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional', reversi: 'Clásico del siglo XIX', letras: 'Boggle, de A. Turoff', memo: 'Tradicional', cajas: 'La Pipopipette, de É. Lucas' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -233,6 +235,7 @@ $('#logo').onclick = () => view === 'home' ? scrollTo({ top: 0, behavior: calm()
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  reversi: 'Encierra fichas y dalas vuelta',
   letras: 'Une letras y forma palabras', memo: 'Recuerda dónde está cada pareja', cajas: 'Une puntos y cierra cajas',
   cuatro: 'Junta cuatro fichas seguidas', ajedrez: 'Dale jaque mate a su rey',
   nono: 'Sigue los números y aparece un dibujo',
