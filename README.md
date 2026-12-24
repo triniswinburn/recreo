@@ -1,8 +1,9 @@
 # Recreo
 
-Doce juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos y Mahjong.
+Trece juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong y Frascos.
 
-- Siete dificultades por juego, de Suave a Leyenda
+- Hasta siete dificultades por juego, de Suave a Leyenda
+- Favoritos para dejar a mano los que más juegas
 - Récords y rangos propios
 - Tema claro y oscuro, más contraste, menos movimiento y control por teclado
 
@@ -40,6 +41,7 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Conecta | Juegos de unir puntos, como Flow Free, de la familia Numberlink |
 | Buscaminas | Juego clásico, popularizado por Microsoft |
 | Solitario y Pirámide | Solitarios tradicionales de naipes |
+| Frascos | Juegos de ordenar líquidos, como Water Sort Puzzle |
 | Mahjong | Mahjong solitario, creado por Brodie Lockard y popularizado como Shanghai |
 
 Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos ni cuenta con su respaldo.

@@ -88,9 +88,9 @@ Object.assign(GAMES, {
 
   solitario: {
     name: 'Solitario', color: '#5ccb78', desc: 'El clásico: ordena los cuatro palos del as al rey.', kind: 'logica',
-    subs: ['Roba 1, vueltas libres', 'Roba 3, vueltas libres', 'Roba 3, cuatro vueltas extra', 'Roba 3, dos vueltas extra', , 'Roba 3, una vuelta extra', 'Roba 3, una sola pasada', 'Una sola pasada, repartos crueles'],
+    subs: ['Roba 1, repartos amables', 'Roba 1, vueltas libres', 'Roba 3, vueltas libres', 'Roba 3, cuatro vueltas extra'],
     how: ['En las columnas, baja de a uno alternando rojo y negro. En un espacio vacío solo entra un rey.', 'Arriba, cada palo sube del as al rey. Gana quien completa los cuatro.', 'Toca una carta y se va sola al mejor lugar, o arrástrala adonde quieras. Cada reparto tiene al menos una solución.'],
-    make: (r, d, lv) => E.solitaire(r, d, lv), init: p => ({ ...JSON.parse(JSON.stringify(p.v)), q: p.sol, k: 0 }),
+    make: (r, d) => E.solitaire(r, d), init: p => ({ ...JSON.parse(JSON.stringify(p.v)), q: p.sol, k: 0 }),
     mount(ctx) {
       const { p } = ctx, V = () => ctx.v; let auto = 0, dead = false, geo = {};
       const find = c => { const v = V(); for (let a = 0; a < 7; a++) { const i = v.t[a].indexOf(c); if (i >= 0) return [a, i]; } if (v.w[v.w.length - 1] === c) return [7, 0]; const s = E.suit(c); if (v.f[s] === E.val(c)) return [8 + s, 0]; return v.s.includes(c) ? [-1, 0] : [-2, 0]; };
@@ -129,9 +129,9 @@ Object.assign(GAMES, {
 
   piramide: {
     name: 'Pirámide', color: '#e6d3ae', desc: 'Saca parejas que sumen 13 hasta desarmarla.', kind: 'numeros',
-    subs: ['Vueltas libres al mazo', 'Dos vueltas extra', 'Una vuelta extra', 'Una sola pasada', , 'Una pasada, repartos crueles', 'Ocho pisos, una vuelta extra', 'Nueve pisos, dos vueltas extra'],
+    subs: ['Vueltas libres al mazo', 'Tres vueltas extra', 'Dos vueltas extra', 'Una vuelta extra'],
     how: ['Toca dos cartas libres que sumen 13. As vale 1, J vale 11 y Q vale 12.', 'El rey vale 13 y sale solo.', 'Sirven las cartas sin otra encima, la del mazo y la del pozo. Cada reparto tiene al menos una solución.'],
-    make: (r, d, lv) => E.pyramid(r, d, lv), init: p => ({ ...JSON.parse(JSON.stringify(p.v)), q: p.sol, k: 0 }),
+    make: (r, d) => E.pyramid(r, d), init: p => ({ ...JSON.parse(JSON.stringify(p.v)), q: p.sol, k: 0 }),
     mount(ctx) {
       const V = () => ctx.v; let sel = -1;
       const at = c => { const v = V(), i = v.y.indexOf(c); return i >= 0 ? i : v.s[v.s.length - 1] === c ? v.y.length : v.w[v.w.length - 1] === c ? v.y.length + 1 : -1; };
@@ -205,3 +205,61 @@ const mjFace = f => {
   else g = f === 34 ? [0, 72, 144, 216, 288].map(a => `<ellipse cx="30" cy="28" rx="8" ry="12" fill="${R}" transform="rotate(${a} 30 42)"/>`).join('') + '<circle cx="30" cy="42" r="6.500" fill="#ffd55e"/>' : `<path d="M30 14C52 28 50 54 30 66 10 54 8 28 30 14z" fill="${G}"/><path d="M30 24v46" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 60 77" aria-hidden="true">${g}</svg>`;
 };
+
+/* Frascos: ordenar colores. El estado cambia al instante; la animación lo acompaña */
+const INKS = [['#ff6a5e', 'rojo'], ['#4aa8ff', 'azul'], ['#ffd23f', 'amarillo'], ['#35bd82', 'verde'], ['#ff8ac8', 'rosado'], ['#a98bff', 'morado'], ['#ff9d3d', 'naranjo'], ['#24c7d3', 'turquesa'], ['#b5dc3c', 'lima'], ['#f3eee2', 'blanco'], ['#93a1a8', 'gris'], ['#7f93f5', 'añil']];
+Object.assign(GAMES, { frascos: {
+  name: 'Frascos', color: '#62d2e0', desc: 'Ordena los líquidos hasta que cada frasco tenga un solo color.',
+  subs: ['4 colores', '6 colores', '8 colores', '10 colores', , '12 colores', '11 colores, frascos de 5 capas', '12 colores, frascos de 6 capas'],
+  how: ['Toca un frasco para tomarlo y otro para verter en él.', 'Solo puedes verter sobre el mismo color o en un frasco vacío, y mientras quepa.', 'Cada color lleva una letra, por si dos tonos se parecen. Si te trabas, deshaz o pide un frasco extra, que cuenta como ayuda.'],
+  make: (r, d) => { const p = E.flasks(r, d), n = p.t.filter(t => t.length).length; p.ink = E.shuffle(r, E.range(n < 10 ? 9 : 12)); return p; }, init: p => ({ t: p.t.map(t => t.slice()), q: p.sol, k: 0, x: 0 }),
+  mount(ctx) {
+    const { p } = ctx, cap = p.cap, V = () => ctx.v, b = ctx.board; let sel = -1, els = [], cols = 1, busy = new Set(), dead = false;
+    b.className = 'board fresh cards fra'; b.style.setProperty('--cap', cap); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Frascos');
+    const name = c => INKS[p.ink[c]][1], full = t => t.length === cap && E.flaskRun(t) === cap;
+    const layers = t => { const o = []; t.forEach(c => { const l = o[o.length - 1]; if (l && l.c === c) l.n++; else o.push({ c, n: 1 }); }); return o; };
+    const fluid = (c, n) => { const e = $h('i', '', 'ABCDEFGHIJKL'[p.ink[c]]); e.style.setProperty('--q', INKS[p.ink[c]][0]); e.style.height = n / cap * 100 + '%'; return e; };
+    function build() {
+      b.replaceChildren(); els = V().t.map((_, i) => { const e = $h('button', 'fk'); e.type = 'button'; e.tabIndex = 0; e.style.setProperty('--k', i); e.append($h('span', 'gls'), $h('span', 'cap')); e.onclick = () => { if (!ctx.locked()) tap(i); }; b.append(e); return e; });
+      layout(); els.forEach((_, i) => paint(i)); marks();
+    }
+    function layout() { const W = b.clientWidth, H = b.clientHeight, n = els.length; if (!W) return; let best = 0; for (let c = 2; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min(W / (c * 1.42), H / (r * (cap * .78 + .92) + .5), 70); if (w > best + .5) { best = w; cols = Math.ceil(n / r); } } b.style.setProperty('--fw', best + 'px'); b.style.setProperty('--fc', cols); }
+    function paint(i) { els[i].firstChild.replaceChildren(...layers(V().t[i]).map(l => fluid(l.c, l.n))); }
+    function marks() {
+      const v = V(); els.forEach((e, i) => { const t = v.t[i]; e.classList.toggle('sel', i === sel); e.classList.toggle('full', full(t)); e.classList.toggle('ok', sel >= 0 && E.flaskOk(v.t, sel, i, cap)); e.setAttribute('aria-label', `Frasco ${i + 1}: ${t.length ? layers(t).map(l => `${l.n} ${name(l.c)}`).join(', ') + ', del fondo hacia arriba' : 'vacío'}${full(t) ? ', listo' : ''}${i === sel ? ', tomado' : ''}`); });
+      const n = v.t.filter(full).length, all = p.sol.length && new Set(v.t.flat()).size; ctx.say(`${n} de ${all} colores listos`, true);
+    }
+    function tap(i) {
+      const v = V(); if (busy.has(i)) return;
+      if (sel < 0) { if (!v.t[i].length || full(v.t[i])) return replay(els[i], 'shake'); sel = i; snd(3, .06); return marks(); }
+      if (sel === i) { sel = -1; snd(1, .04); return marks(); }
+      if (E.flaskOk(v.t, sel, i, cap)) return go([sel, i]);
+      if (v.t[i].length && !full(v.t[i])) { sel = i; snd(3, .06); return marks(); } snd(-3, .05); replay(els[i], 'shake');
+    }
+    function go([a, z]) {
+      const v = V(), c = v.t[a][v.t[a].length - 1], had = v.t[z].length && E.flaskRun(v.t[z]); ctx.push(); sel = -1;
+      const nx = v.k >= 0 && v.q[v.k]; v.k = nx && nx[0] === a && nx[1] === z ? v.k + 1 : -1; if (v.k < 0) v.q = [];
+      const n = E.flaskPour(v.t, a, z, cap), A = els[a], Z = els[z], win = E.flaskDone(v.t, cap); marks(); ctx.save();
+      const land = () => { if (dead) return; busy.delete(a); busy.delete(z); if (els[a] === A) { paint(a); paint(z); } if (full(v.t[z])) { snd(9, .12); replay(Z, 'pop'); } if (win && V() === v) ctx.win(Z); else if (!E.flaskMoves(v.t, cap).length) ctx.say('No quedan jugadas. Deshaz algunas o pide un frasco extra.'); };
+      if (calm()) return land();
+      busy.add(a); busy.add(z);
+      const ra = A.getBoundingClientRect(), rz = Z.getBoundingClientRect(), side = ra.left < rz.left || ra.left === rz.left && ra.left < innerWidth / 2 ? 1 : -1, w = ra.width, dx = rz.left - ra.left - side * w * .95, dy = rz.top - ra.top - w * .95;
+      A.style.zIndex = 9; const to = `translate(${dx}px,${dy}px) rotate(${side * 62}deg)`, m = A.animate([{ transform: 'none' }, { transform: to, offset: .32 }, { transform: to, offset: .7 }, { transform: 'none' }], { duration: 760, easing: 'cubic-bezier(.45,0,.2,1)' });
+      setTimeout(() => {
+        if (dead || els[a] !== A) return; for (let i = 0; i < n; i++) setTimeout(() => snd(2 + v.t[z].length - n + i, .07), i * 70);
+        const src = A.firstChild.lastChild, left = src ? Math.round(parseFloat(src.style.height) / 100 * cap) - n : 0; if (src) src.style.height = left / cap * 100 + '%';
+        let dst = Z.firstChild.lastChild; if (!had) { dst = fluid(c, 0); Z.firstChild.append(dst); void dst.offsetWidth; } dst.style.height = ((had || 0) + n) / cap * 100 + '%';
+        const jet = $h('span', 'jet'); jet.style.background = INKS[p.ink[c]][0]; Z.append(jet); setTimeout(() => jet.remove(), 290);
+      }, 245);
+      m.finished.catch(() => {}).then(() => { A.style.zIndex = ''; land(); });
+    }
+    b.addEventListener('keydown', e => { const i = els.indexOf(document.activeElement), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key]; if (i < 0 || !d) return; e.preventDefault(); els[i + d]?.focus({ preventScroll: true }); });
+    const ro = new ResizeObserver(layout); build(); ro.observe(b); setTimeout(() => b.classList.remove('fresh'), 1200);
+    ctx.tool('plus', 'Frasco', () => { const v = V(); if (v.x) return ctx.say('Solo hay un frasco extra por partida.'); if (busy.size) return; ctx.push(); ctx.help(); v.x = 1; v.t.push([]); sel = -1; build(); snd(6); ctx.save(); ctx.say('Agregué un frasco vacío.'); });
+    return { draw() { sel = -1; busy.clear(); build(); }, destroy() { dead = true; ro.disconnect(); }, hint() {
+      const v = V(); if (busy.size || E.flaskDone(v.t, cap)) return;
+      if (v.k < 0 || !v.q[v.k]) { const q = E.flaskSolve(v.t, cap, 30000); if (!q) return ctx.say(q === null ? 'Desde aquí no hay salida. Deshaz algunas jugadas o pide un frasco extra.' : 'No encontré salida desde aquí. Prueba deshacer algunas jugadas.'); v.q = q; v.k = 0; }
+      const m = v.q[v.k]; ctx.say(`Vierte el ${name(v.t[m[0]][v.t[m[0]].length - 1])} del frasco ${m[0] + 1} en el ${m[1] + 1}.`); go(m);
+    }, key(e) { if (e.key === 'Escape' && sel >= 0) { sel = -1; marks(); return true; } return false; } };
+  }
+} });

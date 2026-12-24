@@ -440,7 +440,7 @@ const Engine = (() => {
   /* ---------- Naipes. Carta 0..51: palo = c % 4 (pica, corazón, trébol, diamante), valor = c / 4 ---------- */
   const val = c => (c >> 2) + 1, suit = c => c & 3, red = c => c & 1;
   // Solitario. Jugada [desde, índice, hasta]: 0-6 columnas, 7 pozo, 8-11 bases; [-1] roba
-  const soliRule = d => [{ n: 1, r: -1 }, { n: 3, r: -1 }, { n: 3, r: 4 }, { n: 3, r: 2 }, { n: 3, r: 1 }, { n: 3, r: 0 }, { n: 3, r: 0 }][T(d)];
+  const soliRule = d => [{ n: 1, r: -1 }, { n: 1, r: -1 }, { n: 3, r: -1 }, { n: 3, r: 4 }][Math.min(d, 3)];
   const soliCopy = s => ({ t: s.t.map(c => c.slice()), u: s.u.slice(), s: s.s.slice(), w: s.w.slice(), f: s.f.slice(), r: s.r });
   const soliFit = (s, c, j) => { const q = s.t[j]; if (!q.length) return val(c) === 13; const l = q[q.length - 1]; return red(l) !== red(c) && val(l) === val(c) + 1; };
   const soliCards = (s, a, i) => a < 7 ? (i >= s.u[a] ? s.t[a].slice(i) : []) : a === 7 ? s.w.slice(-1) : s.f[a - 8] ? [(s.f[a - 8] - 1) * 4 + a - 8] : [];
@@ -481,17 +481,12 @@ const Engine = (() => {
     }
     return null;
   }
-  function solitaire(r, d, lv = 0) {
-    const rule = soliRule(d), bk = bank('solitaire', d, lv);
-    if (bk) { // intercambia palos conservando los colores
-      const k = ri(r, 4), sw = [k & 1 ? 2 : 0, k & 2 ? 3 : 1, k & 1 ? 0 : 2, k & 2 ? 1 : 3], q = bk[0].map(c => (c >> 2) * 4 + sw[c & 3]);
-      return { v: { t: range(7).map(j => q.splice(0, j + 1)), u: range(7), s: q, w: [], f: [0, 0, 0, 0], r: rule.r }, n: rule.n, sol: parseMoves(bk[1]).map(([a, i, b]) => a < 0 ? [-1] : [a, i, b > 7 ? 8 + sw[b - 8] : b]) };
-    }
-    for (let k = 0; ; k++) {
-      const q = shuffle(r, range(52)), v = { t: range(7).map(j => q.splice(0, j + 1)), u: range(7), s: q, w: [], f: [0, 0, 0, 0], r: rule.r };
-      for (let i = 0; i < (d > 4 ? 260 : 40); i++) { const sol = soliPlay(v, rule.n, r); if (sol) { if (i < [0, 0, 0, 0, 0, 12, 12, 70][d]) break; return { v, n: rule.n, sol }; } }
-      if (k > 4000) return { v, n: rule.n, sol: [] };
-    }
+  // Reparte hasta encontrar una mesa amable: de 24 partidas al azar, al menos `need` se ganan
+  const kind = (deal, play, need) => { let best = null, bw = -1; for (let k = 0; k < 400; k++) { const v = deal(); let w = 0, sol = null; for (let i = 0; i < 24; i++) { const s = play(v); if (s) { w++; if (!sol || s.length < sol.length) sol = s; } if (w + 23 - i < Math.max(need, bw + 1)) break; } if (w > bw && sol) { bw = w; best = { v, sol }; } if (bw >= need) break; } return best; };
+  function solitaire(r, d) {
+    const rule = soliRule(d);
+    const b = kind(() => { const q = shuffle(r, range(52)); return { t: range(7).map(j => q.splice(0, j + 1)), u: range(7), s: q, w: [], f: [0, 0, 0, 0], r: rule.r }; }, v => soliPlay(v, rule.n, r), [16, 9, 6, 4][Math.min(d, 3)]);
+    return { ...b, n: rule.n };
   }
   // Pirámide. y: 28 cartas (-1 = fuera), s: mazo con la última a la vista, w: pozo. Jugada [a, b] o [a] (rey) o [-1] pasar. 28 = mazo, 29 = pozo
   const PC = range(45).map(i => { let y = 0, k = i; while (k > y) { k -= y + 1; y++; } return [k, y]; });
@@ -512,11 +507,38 @@ const Engine = (() => {
       pyraDo(s, m); out.push(m);
     }
   }
-  function pyramid(r, d, lv = 0) {
-    const t = T(d), N = [28, 28, 28, 28, 28, 36, 45][t], rr = [-1, 2, 1, 0, 0, 1, 2][t], bk = bank('pyramid', d, lv);
-    if (bk) { const sw = shuffle(r, range(4)), q = bk[0].map(c => (c >> 2) * 4 + sw[c & 3]); return { v: { y: q.slice(0, N), s: q.slice(N), w: [], r: rr }, sol: parseMoves(bk[1]) }; }
-    const hard = [0, 0, 0, 0, 60, 60, 60][t];
-    for (let k = 0; ; k++) { const q = shuffle(r, range(52)), v = { y: q.slice(0, N), s: q.slice(N), w: [], r: rr }; for (let i = 0; i < (hard ? 400 : 60); i++) { const sol = pyraPlay(v, r); if (sol) { if (i < hard) break; return { v, sol }; } } if (k > 4000) return { v, sol: [] }; }
+  function pyramid(r, d) {
+    return kind(() => { const q = shuffle(r, range(52)); return { y: q.slice(0, 28), s: q.slice(28), w: [], r: [-1, 3, 2, 1][Math.min(d, 3)] }; }, v => pyraPlay(v, r), [14, 9, 6, 3][Math.min(d, 3)]);
+  }
+
+  /* ---------- Frascos: ordenar líquidos. Cada frasco es una lista de colores, del fondo hacia arriba ---------- */
+  const flaskRun = t => { let n = 0; while (n < t.length && t[t.length - 1 - n] === t[t.length - 1]) n++; return n; };
+  const flaskOk = (ts, a, b, cap) => a !== b && ts[a].length && ts[b].length < cap && (!ts[b].length || ts[b][ts[b].length - 1] === ts[a][ts[a].length - 1]);
+  const flaskPour = (ts, a, b, cap) => { const n = Math.min(flaskRun(ts[a]), cap - ts[b].length); for (let i = 0; i < n; i++) ts[b].push(ts[a].pop()); return n; };
+  const flaskDone = (ts, cap) => ts.every(t => !t.length || t.length === cap && flaskRun(t) === cap);
+  // Jugadas útiles: no vacía un frasco de un solo color en otro vacío ni prueba dos vacíos iguales
+  const flaskMoves = (ts, cap) => { const o = []; ts.forEach((t, a) => { if (!t.length || flaskRun(t) === cap) return; let hollow = false; ts.forEach((u, b) => { if (!flaskOk(ts, a, b, cap)) return; if (!u.length) { if (hollow || flaskRun(t) === t.length) return; hollow = true; } o.push([a, b]); }); }); return o; };
+  function flaskSolve(t0, cap, limit = 20000) {
+    const seen = new Set(); let nodes = 0;
+    const go = ts => {
+      if (flaskDone(ts, cap)) return [];
+      const key = ts.map(t => t.join('.')).sort().join('|'); if (seen.has(key)) return null; seen.add(key); if (++nodes > limit) return undefined;
+      const ms = flaskMoves(ts, cap).map(m => { const [a, b] = m, r = flaskRun(ts[a]), fit = Math.min(r, cap - ts[b].length); return [ts[b].length ? (fit === r ? 6 : 1) + ts[b].length * .3 + (r === ts[a].length ? 5 : 0) : r * .5, m]; }).sort((x, y) => y[0] - x[0]);
+      for (const [, m] of ms) { const c = ts.map(t => t.slice()); flaskPour(c, m[0], m[1], cap); const s = go(c); if (s) return [m, ...s]; if (s === undefined) return undefined; }
+      return null;
+    };
+    return go(t0);
+  }
+  function flasks(r, d) {
+    const [col, free, cap] = [[4, 2, 4], [6, 2, 4], [8, 2, 4], [10, 2, 4], [12, 2, 4], [11, 2, 5], [12, 2, 6]][T(d)]; let best = null, bw = 1e9;
+    for (let k = 0, got = 0; got < [1, 1, 2, 4, 6, 5, 4][T(d)]; k++) {
+      const q = shuffle(r, range(col * cap).map(i => i % col)), t = range(col).map(i => q.slice(i * cap, i * cap + cap)); if (t.some(x => flaskRun(x) > 2)) continue;
+      for (let i = 0; i < free; i++) t.push([]);
+      const sol = flaskSolve(t, cap); if (!sol) continue; got++;
+      let w = 0; for (let i = 0; i < 12; i++) { const c = t.map(x => x.slice()); for (let g = 0; g < 300; g++) { if (flaskDone(c, cap)) { w++; break; } const ms = flaskMoves(c, cap); if (!ms.length) break; const m = ms[ri(r, ms.length)]; flaskPour(c, m[0], m[1], cap); } }
+      if (w < bw) { bw = w; best = { cap, t, sol }; }
+    }
+    return best;
   }
 
   /* ---------- Mahjong solitario. Posiciones en medias fichas: [x, y, capa] ---------- */
@@ -567,6 +589,6 @@ const Engine = (() => {
   const COLS = 10, ROWS = 22; // dos filas ocultas arriba
   const fits = (g, k, rot, x, y) => cellsOf(k, rot).every(([a, b]) => { const c = x + a, f = y + b; return c >= 0 && c < COLS && f < ROWS && (f < 0 || !g[f * COLS + c]); });
 
-  return { rng, ri, shuffle, range, around, boxOf, sudokuSolve, sudokuGrade, sudoku, queensSolve, queensGrade, queens, trace, sums, sumMerge, sumMoves, sumSolve, shapeOf, patchOk, patchCount, patches, minesDim, mines, DIRS, rayOf, arrows, links, val, suit, red, soliRule, soliCards, soliOk, soliDo, soliPlay, solitaire, PC, pyraOpen, pyraCard, pyraOk, pyraDo, pyraMoves, pyraPlay, pyramid, mahjongNet, mahjongFree, mahjongDeal, mahjongPairs, mahjongPlay, mahjong, cellsOf, kicks, fits, COLS, ROWS, SHAPES };
+  return { rng, ri, shuffle, range, around, boxOf, sudokuSolve, sudokuGrade, sudoku, queensSolve, queensGrade, queens, trace, sums, sumMerge, sumMoves, sumSolve, shapeOf, patchOk, patchCount, patches, minesDim, mines, DIRS, rayOf, arrows, links, val, suit, red, soliRule, soliCards, soliOk, soliDo, soliPlay, solitaire, PC, pyraOpen, pyraCard, pyraOk, pyraDo, pyraMoves, pyraPlay, pyramid, flaskRun, flaskOk, flaskPour, flaskDone, flaskMoves, flaskSolve, flasks, mahjongNet, mahjongFree, mahjongDeal, mahjongPairs, mahjongPlay, mahjong, cellsOf, kicks, fits, COLS, ROWS, SHAPES };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'trazo', 'bloques', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'mahjong'];
+const ORDER = ['reinas', 'sudoku', 'trazo', 'bloques', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'mahjong', 'frascos'];
 const LV = ['Suave', 'Media', 'Intensa', 'Experta', , 'Maestra', 'Élite', 'Leyenda'];
 // El 4 es el modo Sin fin de Bloques; los niveles van en este orden
 const LADDER = [0, 1, 2, 3, 5, 6, 7], SHOWN = [...LADDER, 4];
@@ -46,10 +46,12 @@ const sync = t => { $('#sync').textContent = t; };
 const connect = () => sync('Guardado en este dispositivo');
 
 /* Superarse: la recomendación sube tras 3 victorias seguidas sin ayuda, baja tras 2 tropiezos */
+const savedOf = g => { const v = S.saved[g]; return v && !v.x && GAMES[g].subs[v.d] ? v : null; };
 function advise(g) {
+  const LADDER = [0, 1, 2, 3, 5, 6, 7].filter(d => GAMES[g].subs[d]);
   const last = (i, n) => (S.g[g]?.[LADDER[i]]?.r || []).slice(-n); let i = 0;
   LADDER.forEach((d, k) => { if (S.g[g]?.[d]?.r?.some(q => q.w && !q.h)) i = k; }); // parte desde lo más alto que ya ganaste sin ayuda
-  while (i < 6 && last(i, 3).length === 3 && last(i, 3).every(q => q.w && !q.h)) i++;
+  while (i < LADDER.length - 1 && last(i, 3).length === 3 && last(i, 3).every(q => q.w && !q.h)) i++;
   if (i && last(i, 2).length === 2 && last(i, 2).every(q => !q.w)) i--;
   return LADDER[i];
 }
@@ -156,6 +158,7 @@ const art = g => {
     suma: () => [[0, 0, 2, .75], [1, 0, 4, .6], [2, 0, 2, .75], [0, 1, 8, .45], [1, 1, 8, .45], [2, 1, 4, .6], [1, 2, 1, .9]].map(([x, y, t, o]) => sq(x * 50, y * 50, w(o), 46) + tx(x * 50 + 23, y * 50 + 32, t, k, 26)).join('') + `<circle cx="123" cy="123" r="23" fill="${k}"/>` + tx(123, 131, '×2', '#fff', 22),
     buscaminas: () => { const v = [0, 1, 'f', 1, 0, 2, 3, 2, 1, 2, 'm', 'c', 'c', 'c', 'c', 'c']; return G((x, y, i) => sq(x * 38, y * 38, v[i] === 'c' ? '#2f9f77' : v[i] === 'f' ? '#2f9f77' : w(.55)) + (v[i] > 0 ? tx(x * 38 + 17, y * 38 + 25, v[i]) : '')) + `<g transform="translate(82 6)"><path d="M6 21V2" stroke="${k}" stroke-width="3" stroke-linecap="round"/><path d="M7 2l13 6-13 6z" fill="#fff"/></g><g transform="translate(81 81)">${MINE.replace(/<\/?svg[^>]*>/g, '')}</g>`; },
     mahjong: () => [[0, 8, 4], [50, 8, 31], [100, 8, 9], [25, 76, 34], [75, 76, 11]].map(([x, y, f]) => `<rect x="${x + 3}" y="${y + 4}" width="45" height="58" rx="3" fill="#0c2326"/><rect x="${x}" y="${y}" width="45" height="58" rx="3" fill="#fffdf6"/><svg x="${x}" y="${y}" width="45" height="58" ${mjFace(f).slice(4)}`).join(''),
+    frascos: () => [[2, ['#4aa8ff', '#ffd23f', '#ff6a5e']], [54, ['#ff8ac8', '#ff8ac8', '#ff8ac8', '#ff8ac8']], [106, ['#ffd23f', '#4aa8ff']]].map(([x, c], i) => `<clipPath id="fc${i}"><path d="M${x} 16h38v100a19 19 0 0 1-38 0z"/></clipPath><g clip-path="url(#fc${i})"><path d="M${x} 16h38v120h-38z" fill="${w(.45)}"/>${c.map((f, j) => `<path d="M${x} ${108 - j * 27}h38v28h-38z" fill="${f}"/>`).join('')}</g><path d="M${x - 4} 10h46v8h-46z" fill="${k}"/>`).join(''),
     conecta: () => G((x, y) => sq(x * 38, y * 38, w(.3))) + [['M17 17v76h38', '#fff', 17, 17, 55, 93], ['M55 17h76v38', k, 55, 17, 131, 55], ['M55 55h38v76H17', '#ffd55e', 55, 55, 17, 131]].map(([q, f, a, b, c, e]) => `<path d="${q}" fill="none" stroke="${f}" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter"/><circle cx="${a}" cy="${b}" r="14" fill="${f}"/><circle cx="${c}" cy="${e}" r="14" fill="${f}"/>`).join(''),
     solitario: () => [[0, 0, -9, 13, 0], [30, 14, 2, 12, 1], [62, 34, 13, 11, 2]].map(([x, y, a, v, s]) => cardArt(x, y, a, v, s)).join(''),
     piramide: () => [[50, 0, 9, 1], [28, 30, 4, 0], [72, 30, 7, 3], [6, 62, 6, 2], [50, 62, 13, 1], [94, 62, 5, 3]].map(([x, y, v, s]) => cardArt(x, y, 0, v, s, .72)).join(''),
@@ -169,19 +172,21 @@ const I = {
   back: '<path d="M15 5l-7 7 7 7"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3"/>', bulb: '<path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.7.600-1 1.300-1 2h-5c0-.7-.3-1.400-1-2z"/>', redo: '<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>', help: '<path d="M9 9a3 3 0 1 1 4.200 2.700c-.8.400-1.200 1-1.200 1.900M12 17.500v.01"/><circle cx="12" cy="12" r="9.500"/>',
   son: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', soff: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM16.500 9.500l5 5M21.500 9.500l-5 5"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>', moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
   cfg: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/>',
+  plus: '<path d="M8 3h8M9 3v15a3 3 0 0 0 6 0V3M12 8v5M9.500 10.500h5"/>',
   pencil: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/>', erase: '<path d="M9 6h11v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>', flag: '<path d="M6 21V4l12 4.500L6 13"/>', dots: '<path d="M6 6v.01M12 6v.01M18 6v.01M6 12v.01M12 12v.01M18 12v.01M6 18v.01M12 18v.01M18 18v.01" stroke-width="3.500"/>', skip: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c5 0 5-10 10-10h3M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>'
 };
 const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  frascos: ['los juegos de ordenar líquidos', 'Como Water Sort Puzzle.'],
   reinas: ['Queens, de LinkedIn', 'De la familia de puzles Star Battle.'], sudoku: ['Sudoku', 'Puzle clásico. Su versión moderna se atribuye a Howard Garns y la popularizó Nikoli.'],
   trazo: ['Zip, de LinkedIn', ''], bloques: ['Tetris', 'Creado por Alekséi Pázhitnov.'], flechas: ['los juegos de despejar flechas', 'Como Arrows: Puzzle Escape.'],
   suma: ['Sumbreak, de LinkedIn', ''], conecta: ['los juegos de unir puntos', 'Como Flow Free, de la familia Numberlink.'], solitario: ['Klondike', 'Solitario tradicional de naipes.'],
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard' };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -205,7 +210,10 @@ function wipe() {
   h.querySelector('#yes').onclick = () => { if (P) { P.over = true; P.api?.destroy?.(); P = null; } S = { ...blank(), ep: Date.now(), set: { ...S.set, ts: Date.now() } }; saveLocal(true); h.close(); cur = null; setHash(''); home(); show('home'); say('Progreso borrado'); $('#sum').textContent = 'Todo borrado. Partes de cero.'; };
 }
 $('#cfg').insertAdjacentHTML('afterbegin', ico('cfg')); $('#cfg').onclick = settings;
+const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
+const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  frascos: 'Vierte y ordena los colores',
   reinas: 'Una reina por fila, columna y color', sudoku: 'Completa la grilla sin repetir números', trazo: 'Une los números con una sola línea', bloques: 'Encaja las piezas y limpia filas',
   flechas: 'Saca las flechas sin que choquen', suma: 'Junta iguales hasta dejar una ficha', conecta: 'Une los colores sin cruzar líneas', solitario: 'Ordena los palos del as al rey',
   buscaminas: 'Despeja el campo y evita las minas', piramide: 'Saca parejas de cartas que sumen 13', retazos: 'Cubre la grilla con rectángulos', mahjong: 'Empareja fichas iguales y libres'
@@ -214,15 +222,26 @@ function home() {
   applyMode();
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7); let days = 0;
   for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); if (S.days[dayKey(d)]) days++; }
-  const live = g => S.saved[g] && !S.saved[g].x;
-  $('#bento').innerHTML = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))].map((g, i) => {
+  const live = savedOf;
+  let n = 0; const tile = g => {
     const st = live(g) ? `<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg><span><span class="sr">Continuar en </span>${lvName(g, S.saved[g].d)}<br>${mmss(S.saved[g].t)}</span>` : points(g) ? `<span>Rango ${rank(g).n}</span>` : '<span>Nuevo</span>';
-    return `<button class="tile" data-g="${g}" style="--a:${GAMES[g].color};--i:${i}"><b>${GAMES[g].name}</b><span class="ds">${BRIEF[g]}</span>${art(g)}<span class="st">${st}</span></button>`;
-  }).join('');
+    return `<div class="tw" data-w="${g}" style="--a:${GAMES[g].color};--i:${n++}"><button class="tile" data-g="${g}"><b>${GAMES[g].name}</b><span class="ds">${BRIEF[g]}</span>${art(g)}<span class="st">${st}</span></button><button class="fav" data-f="${g}" aria-pressed="${isFav(g)}" title="${isFav(g) ? 'Quitar de favoritos' : 'Dejar en favoritos'}" aria-label="${GAMES[g].name} en favoritos">${STAR}</button></div>`;
+  };
+  const sorted = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))], fv = favs(), rest = sorted.filter(g => !fv.includes(g));
+  const sec = (t, l) => l.length ? `<section>${fv.length ? `<h2>${t}</h2>` : ''}<div class="grid">${l.map(tile).join('')}</div></section>` : '';
+  $('#bento').innerHTML = sec('Favoritos', fv) + sec('Todos los juegos', rest);
   let won = 0; for (const g in S.g) S.g[g].forEach(x => won += x?.w || 0);
   $('#sum').textContent = won ? `${won} ${won === 1 ? 'partida resuelta' : 'partidas resueltas'}, jugaste ${days} ${days === 1 ? 'día' : 'días'} esta semana` : 'Elige un juego y parte por el nivel suave.';
 }
-$('#bento').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) toSetup(b.dataset.g, b); });
+// Mueve las fichas a su nuevo lugar en vez de saltar
+function toggleFav(g, el) {
+  const on = !isFav(g); S.set.fav = on ? [...favs(), g] : favs().filter(x => x !== g); S.set.ts = Date.now(); saveLocal(true); snd(on ? 7 : 2, .08); say(on ? `${GAMES[g].name} quedó en favoritos` : `${GAMES[g].name} salió de favoritos`);
+  if (view !== 'home') return;
+  const at = {}; document.querySelectorAll('.tw').forEach(t => at[t.dataset.w] = t.getBoundingClientRect()); home();
+  document.querySelectorAll('.tw').forEach(t => { const a = at[t.dataset.w], b = t.getBoundingClientRect(), x = a.left - b.left, y = a.top - b.top; if ((x || y) && !calm()) { if (t.dataset.w === g) t.style.zIndex = 3; t.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1)' }).finished.catch(() => {}).then(() => t.style.zIndex = ''); } });
+  $(`.fav[data-f=${g}]`).focus({ preventScroll: true });
+}
+$('#bento').addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) return toggleFav(f.dataset.f); const b = e.target.closest('[data-g]'); if (b) toSetup(b.dataset.g, b); });
 
 /* ---------- Dificultad ---------- */
 function bars(g, d) {
@@ -231,13 +250,13 @@ function bars(g, d) {
   return `<div class="hist"><p>Tus últimas ${r.length} en ${lvName(g, d).toLowerCase()}. ${sc ? 'Más alta es más puntos.' : 'Más baja es más rápida.'}</p><div class="bars" role="img" aria-label="${v.map(x => sc ? x : mmss(x)).join(', ')}">${v.map((x, i) => `<i class="${x === best ? 'b' : ''}" style="--v:${Math.max(.08, x / (mx || 1))};--i:${i}"></i>`).join('')}</div></div>`;
 }
 function setup(g) {
-  const m = GAMES[g], el = $('#setup'), sv = S.saved[g] && !S.saved[g].x ? S.saved[g] : null, adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
-  el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p>${art(g)}</div><div class="in">
+  const m = GAMES[g], el = $('#setup'), sv = savedOf(g), adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
+  el.innerHTML = `<div class="wrap"><div class="bar"><button class="tx" id="bk">${ico('back')}Volver</button><button class="tx" id="fv" aria-pressed="${isFav(g)}">${STAR}Favorito</button></div><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p>${art(g)}</div><div class="in">
   <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
   <div id="hs" style="--i:1"></div><div class="btns" style="--i:2"><button class="cta" id="go"></button></div></div></div></div>`;
   const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? `Continuar en ${mmss(sv.t)}` : picked === 4 ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
   upd(); el.querySelector('.lv').onchange = e => { picked = +e.target.value; snd(picked * 2); upd(); };
-  el.querySelector('#bk').onclick = toHome; $('#go').onclick = () => toPlay(g, picked, sv && sv.d === picked);
+  el.querySelector('#bk').onclick = toHome; $('#fv').onclick = () => { toggleFav(g); $('#fv').setAttribute('aria-pressed', isFav(g)); }; $('#go').onclick = () => toPlay(g, picked, sv && sv.d === picked);
 }
 
 /* ---------- Partida ---------- */
@@ -334,7 +353,7 @@ document.addEventListener('keydown', e => {
 function route() {
   const [g, v] = location.hash.slice(1).split('-');
   if (!Object.hasOwn(GAMES, g)) { if (view !== 'home') toHome(); return; }
-  if (v === 'jugar' && S.saved[g] && !S.saved[g].x) { if (view !== 'play' || cur !== g) toPlay(g, S.saved[g].d, true); return; }
+  if (v === 'jugar' && savedOf(g)) { if (view !== 'play' || cur !== g) toPlay(g, S.saved[g].d, true); return; }
   if (view !== 'setup' || cur !== g) toSetup(g, view === 'play' ? $('#play .board') : null);
 }
 addEventListener('popstate', route); addEventListener('hashchange', route);
