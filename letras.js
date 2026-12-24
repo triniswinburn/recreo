@@ -64,9 +64,9 @@ Object.assign(GAMES, { dosmil: {
 palabra: {
   name: 'Palabra', color: '#b9d3ff', desc: 'Adivina la palabra secreta en pocos intentos.', fresh: true,
   subs: ['5 letras, 8 intentos', '5 letras, 6 intentos', '6 letras, 6 intentos', '7 letras, 6 intentos', , '5 letras, palabras menos comunes', '6 letras, menos comunes', '7 letras, menos comunes'],
-  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', '<b class="pk h2">A</b><span>Verde y cuadrada: está en su lugar.</span>', '<b class="pk h1">A</b><span>Amarilla y redonda: va en otro lugar.</span>', '<b class="pk h0">A</b><span>Gris: no está en la palabra.</span>', 'Las tildes no importan, y la Ñ es una letra aparte.'],
+  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', '<b class="pk h2">A</b><span>Verde y cuadrada: está en su lugar.</span>', '<b class="pk h1">A</b><span>Amarilla y redonda: va en otro lugar.</span>', '<b class="pk h0">A</b><span>Gris: no está en la palabra.</span>', 'Toca una letra verde para fijarla en tu próxima palabra, y tócala de nuevo para soltarla. Con teclado, usa el número de su posición.', 'Las tildes no importan, y la Ñ es una letra aparte.'],
   make: (r, d, lv) => { const l = PAL[d].split(' '), k = E.shuffle(E.rng('palabra' + d), E.range(l.length)), s = l[k[lv % l.length]]; return { s, w: E.plain(s), t: d ? 6 : 8 }; },
-  init: () => ({ g: [], c: '', h: [] }),
+  init: () => ({ g: [], c: '', h: [], k: [] }), // g intentos, c lo que escribes (con espacios), h pistas, k posiciones fijadas
   mount(ctx) {
     const { p } = ctx, L = p.w.length, b = ctx.board, V = () => ctx.v, K = {}; let busy = false, dead = false;
     b.className = 'board fresh pal'; b.style.setProperty('--w', L); b.style.setProperty('--h', p.t); b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', `Palabra de ${L} letras, ${p.t} intentos`); b.parentElement.style.setProperty('--mh', p.t * 27 + 'px');
@@ -77,18 +77,33 @@ palabra: {
     const pad = $h('div', 'abc');
     ['qwertyuiop', 'asdfghjklñ', '>zxcvbnm<'].forEach(r => { const row = $h('div'); for (const ch of r) { const k = $h('button', ch === '>' || ch === '<' ? 'wide' : '', ch === '>' ? 'Enviar' : ch === '<' ? 'Borrar' : ch.toUpperCase()); k.type = 'button'; k.onclick = e => { if (ctx.locked()) return; ch === '>' ? send() : ch === '<' ? back() : type(ch); if (e.detail) b.focus({ preventScroll: true }); }; K[ch] = k; row.append(k); } pad.append(row); }); ctx.controls.append(pad);
     function keys() { const best = {}; for (const g of V().g) E.wordMark(g, p.w).forEach((s, i) => best[g[i]] = Math.max(best[g[i]] ?? -1, s)); for (const ch in K) if (ch !== '>' && ch !== '<') { const s = best[ch] ?? -1; K[ch].className = s >= 0 ? 'h' + s : ''; K[ch].setAttribute('aria-label', ch.toUpperCase() + (s >= 0 ? ', ' + SAY[s] : '')); } }
-    function row() { const v = V(), y = v.g.length; if (y < p.t) for (let i = 0; i < L; i++) { const j = y * L + i, ch = v.c[i] || ''; put(cells[j], ch, -1, j); if (i === v.c.length) cells[j].classList.add('cur'); if (!ch && v.h.includes(i)) { cells[j].firstChild.textContent = p.w[i].toUpperCase(); cells[j].classList.add('tip'); cells[j].setAttribute('aria-label', `Pista, letra ${i + 1}: ${p.w[i].toUpperCase()}`); } } }
-    const left = () => { const n = p.t - V().g.length; ctx.say(n === 1 ? 'Te queda un intento' : `Te quedan ${n} intentos`, true); };
+    // Lo que ya se sabe: letras verdes y pistas. Solo esas se pueden fijar
+    const known = i => V().h.includes(i) || V().g.some(g => g[i] === p.w[i]), pins = () => V().k ??= [];
+    const slots = () => { const a = [...V().c.padEnd(L)]; pins().forEach(i => a[i] = p.w[i]); return a; }, keep = a => { V().c = a.join('').trimEnd(); };
+    function row() {
+      const v = V(), y = v.g.length, a = slots(), next = a.indexOf(' '); if (y >= p.t) return;
+      for (let i = 0; i < L; i++) {
+        const j = y * L + i, c = cells[j], ch = a[i].trim(), up = p.w[i].toUpperCase(), k = known(i), pin = pins().includes(i); put(c, ch, -1, j); if (i === next) c.classList.add('cur'); if (k) c.classList.add('can');
+        if (k && !ch) { c.firstChild.textContent = up; c.classList.add('tip'); } if (pin) c.classList.add('pin');
+        c.setAttribute('role', k ? 'button' : 'img'); if (k) { c.setAttribute('aria-pressed', pin); c.setAttribute('aria-label', `Letra ${i + 1}: ${ch && !pin ? ch.toUpperCase() + ' escrita. ' : ''}${up} va aquí, ${pin ? 'fijada' : 'toca para fijarla'}`); } else c.removeAttribute('aria-pressed');
+      }
+    }
+    function hold(i) {
+      if (busy || ctx.locked()) return; if (!known(i)) return ctx.say('Solo puedes fijar las letras verdes.'); const a = slots(), k = pins(), at = k.indexOf(i), up = p.w[i].toUpperCase();
+      if (at >= 0) { k.splice(at, 1); a[i] = ' '; } else { k.push(i); a[i] = p.w[i]; } keep(a); row(); replay(cells[V().g.length * L + i], 'tap'); snd(at >= 0 ? 0 : 6, .06); left(); ctx.say(at >= 0 ? `Soltaste la ${up}.` : `${up} queda fija.`); ctx.save();
+    }
+    b.addEventListener('click', e => { const n = cells.indexOf(e.target.closest('.c')), v = V(); if (n < 0) return; const y = (n / L) | 0, i = n % L; if (y === v.g.length || v.g[y]?.[i] === p.w[i]) hold(i); });
+    const left = () => { const n = p.t - V().g.length; const tip = V().g.length && !pins().length && E.range(L).some(known) ? '. Toca una verde para fijarla' : ''; ctx.say((n === 1 ? 'Te queda un intento' : `Te quedan ${n} intentos`) + tip, true); };
     function draw() { const v = V(); cells.forEach((c, i) => put(c, '', -1, i)); v.g.forEach((g, y) => E.wordMark(g, p.w).forEach((s, i) => put(cells[y * L + i], g[i], s, y * L + i))); row(); keys(); left(); }
-    function type(ch) { const v = V(); if (busy || v.c.length >= L) return; v.c += ch; row(); replay(cells[v.g.length * L + v.c.length - 1], 'tap'); snd(2, .03); ctx.say(''); }
-    function back() { const v = V(); if (busy || !v.c) return; v.c = v.c.slice(0, -1); row(); snd(0, .03); }
+    function type(ch) { const a = slots(), i = a.indexOf(' '); if (busy || i < 0) return; a[i] = ch; keep(a); row(); replay(cells[V().g.length * L + i], 'tap'); snd(2, .03); ctx.say(''); }
+    function back() { const a = slots(); let i = L - 1; while (i >= 0 && (a[i] === ' ' || pins().includes(i))) i--; if (busy || i < 0) return; a[i] = ' '; keep(a); row(); snd(0, .03); }
     function no(t) { ctx.say(t); snd(-3, .05); const y = V().g.length; for (let i = 0; i < L; i++) replay(cells[y * L + i], 'shake'); }
     function send() {
-      const v = V(); if (busy) return; if (v.c.length < L) return no(`Faltan letras: la palabra tiene ${L}.`);
-      if (v.g.includes(v.c)) return no('Esa ya la probaste.'); if (v.c !== p.w && !lexicon(L).has(v.c)) return no('No encontré esa palabra. Prueba otra.');
-      const y = v.g.length, g = v.c, m = E.wordMark(g, p.w), win = g === p.w; v.g.push(g); v.c = ''; busy = true; ctx.save();
+      const v = V(), w = slots().join(''); if (busy) return; if (w.includes(' ')) return no(`Faltan letras: la palabra tiene ${L}.`);
+      if (v.g.includes(w)) return no('Esa ya la probaste.'); if (w !== p.w && !lexicon(L).has(w)) return no('No encontré esa palabra. Prueba otra.');
+      const y = v.g.length, g = w, m = E.wordMark(g, p.w), win = g === p.w; v.g.push(g); v.c = ''; busy = true; ctx.save();
       const step = calm() ? 0 : 170;
-      m.forEach((s, i) => setTimeout(() => { if (dead) return; const c = cells[y * L + i]; put(c, g[i], s, y * L + i); replay(c, 'flip'); snd(s === 2 ? 5 + i : s ? 3 : 0, .07); }, i * step));
+      m.forEach((s, i) => setTimeout(() => { if (dead) return; const c = cells[y * L + i]; put(c, g[i], s, y * L + i); c.setAttribute('role', 'img'); c.removeAttribute('aria-pressed'); replay(c, 'flip'); snd(s === 2 ? 5 + i : s ? 3 : 0, .07); }, i * step));
       setTimeout(() => {
         if (dead) return; busy = false; keys(); say(`${g.toUpperCase()}. ` + m.map((s, i) => `${g[i].toUpperCase()} ${SAY[s]}`).join(', '));
         if (win) { for (let i = 0; i < L; i++) { cells[y * L + i].style.setProperty('--k', i); replay(cells[y * L + i], 'hop'); } return ctx.win(cells[y * L + (L >> 1)], { note: `La palabra era ${p.s}. ` }); }
@@ -103,7 +118,7 @@ palabra: {
       const i = o[(p.w.charCodeAt(0) + v.h.length * 3) % o.length]; v.h.push(i); v.c = ''; row(); ctx.say(`La letra ${i + 1} es ${p.w[i].toUpperCase()}.`); b.focus({ preventScroll: true });
     }, key(e) {
       if (e.key === 'Enter') { send(); return true; } if (e.key === 'Backspace') { back(); return true; }
-      const ch = e.key.length === 1 ? E.plain(e.key.toLowerCase()) : ''; if (/^[a-zñ]$/.test(ch)) { type(ch); return true; } return false;
+      const ch = e.key.length === 1 ? E.plain(e.key.toLowerCase()) : ''; if (/^[a-zñ]$/.test(ch)) { type(ch); return true; } if (+e.key >= 1 && +e.key <= L) { hold(e.key - 1); return true; } return false;
     } };
   }
 } });
