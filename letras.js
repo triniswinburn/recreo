@@ -111,7 +111,7 @@ palabra: {
 Object.assign(GAMES, { nono: {
   name: 'Nonograma', color: '#bdeed6', desc: 'Pinta las casillas que dicen los números y descubre el dibujo.',
   subs: ['5 por 5', '8 por 8', '10 por 10', '12 por 12', , '15 por 15'], size: [5, 8, 10, 12, , 15],
-  how: ['Los números dicen cuántas casillas seguidas van pintadas en esa fila o columna.', 'Si hay más de un número, entre un grupo y otro queda al menos una casilla libre.', 'Toca o arrastra para pintar. Con Marcar X anotas las que van vacías.', 'Teclado: flechas para moverte, Enter pinta y X marca.'],
+  how: ['Los números dicen cuántas casillas seguidas van pintadas en esa fila o columna.', 'Cada cuadrito es un número aparte. Si ves <b class="nx">1</b><b class="nx">1</b>, son dos casillas sueltas, con al menos una libre entre ellas.', 'Toca o arrastra para pintar. Con Marcar X anotas las que van vacías.', 'Teclado: flechas para moverte, Enter pinta y X marca.'],
   make: (r, d, lv) => { const l = DRAW[d].split('|'), k = E.shuffle(E.rng('nono' + d), E.range(l.length)), [name, h] = l[k[lv % l.length]].split(':'), n = GAMES.nono.size[d], w = Math.ceil(n / 4); return { n, name, s: E.range(n).flatMap(y => [...parseInt(h.slice(y * w, y * w + w), 16).toString(2).padStart(n, 0)].map(Number)) }; },
   init: p => ({ c: p.s.map(() => 0) }),
   mount(ctx) {
@@ -120,7 +120,7 @@ Object.assign(GAMES, { nono: {
     let mark = false, val = 0, on = -1, last = -1, axis = '', before = null, changed = false, done = false;
     const G = grid(ctx, n, n, 'nono', { tap: i => { begin(i); stop(); }, min: 19, start: begin,
       move: i => { if (i < 0 || i === last || on < 0) return; const [x0, y0] = xy(on, n); let [x, y] = xy(i, n); if (!axis) axis = Math.abs(x - x0) >= Math.abs(y - y0) ? 'x' : 'y'; if (axis === 'x') y = y0; else x = x0; const [a, c] = xy(last, n), k = Math.max(Math.abs(x - a), Math.abs(y - c)); for (let j = 1; j <= k; j++) set((c + Math.sign(y - c) * j) * n + a + Math.sign(x - a) * j); last = y * n + x; }, end: stop });
-    b.style.setProperty('--gx', Math.max(...rows.map(r => r.length + r.filter(v => v > 9).length * .55)) * .62 + .3); b.style.setProperty('--gy', Math.max(...cols.map(r => r.length)) * .8 + .25); b.setAttribute('aria-label', `Nonograma de ${n} por ${n}`);
+    b.style.setProperty('--gx', Math.max(...rows.map(r => r.length + r.filter(v => v > 9).length * .4)) * .64 + .24); b.style.setProperty('--gy', Math.max(...cols.map(r => r.length)) * .8 + .25); b.setAttribute('aria-label', `Nonograma de ${n} por ${n}`);
     const lab = (r, d) => { const e = $h('div', d ? 'cl col' : 'cl row'); e.setAttribute('aria-hidden', 'true'); (r.length ? r : [0]).forEach(v => e.append($h("span", "", v))); return e; };
     const RL = rows.map((r, i) => { const e = lab(r, 0); e.style.setProperty('--y', i); b.append(e); return e; }), CL = cols.map((r, i) => { const e = lab(r, 1); e.style.setProperty('--x', i); b.append(e); return e; });
     G.cells.forEach((c, i) => { const [x, y] = xy(i, n); if (x % 5 === 4 && x < n - 1) c.classList.add('br'); if (y % 5 === 4 && y < n - 1) c.classList.add('bb'); });
