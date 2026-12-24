@@ -64,7 +64,7 @@ Object.assign(GAMES, { dosmil: {
 palabra: {
   name: 'Palabra', color: '#b9d3ff', desc: 'Adivina la palabra secreta en pocos intentos.', fresh: true,
   subs: ['5 letras, 8 intentos', '5 letras, 6 intentos', '6 letras, 6 intentos', '7 letras, 6 intentos', , '5 letras, palabras menos comunes', '6 letras, menos comunes', '7 letras, menos comunes'],
-  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', '<b class="pk h2">A</b><span>Verde y cuadrada: está en ese lugar.</span>', '<b class="pk h1">A</b><span>Amarilla y redonda: está, en otro lugar.</span>', '<b class="pk h0">A</b><span>Gris: no está.</span>', 'Las tildes no importan, y la Ñ es una letra aparte.'],
+  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', '<b class="pk h2">A</b><span>Verde y cuadrada: está en su lugar.</span>', '<b class="pk h1">A</b><span>Amarilla y redonda: va en otro lugar.</span>', '<b class="pk h0">A</b><span>Gris: no está en la palabra.</span>', 'Las tildes no importan, y la Ñ es una letra aparte.'],
   make: (r, d, lv) => { const l = PAL[d].split(' '), k = E.shuffle(E.rng('palabra' + d), E.range(l.length)), s = l[k[lv % l.length]]; return { s, w: E.plain(s), t: d ? 6 : 8 }; },
   init: () => ({ g: [], c: '', h: [] }),
   mount(ctx) {

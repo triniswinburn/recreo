@@ -204,7 +204,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .pal .flip{animation:flip .34s var(--ease)}@keyframes flip{from{transform:rotateX(88deg)}}.pal .hop{animation:hop .5s var(--ease);animation-delay:calc(var(--k)*55ms)}@keyframes hop{40%{transform:translateY(-22%)}}
 .abc{display:grid;gap:6px}.abc div{display:flex;gap:4px;justify-content:center}.abc button{flex:1 1 0;max-width:44px;height:50px;border-radius:6px;background:var(--cell);font-size:18px;font-weight:600;transition:background .25s,transform .2s var(--spring)}.abc button:active{transform:scale(.9)}
 .abc .wide{flex:1.75 1 0;max-width:74px;font-size:14px}.abc button.h0{background:light-dark(#d3dedb,#0f2a2e);color:light-dark(#44595d,#93adab)}.abc button.h1{background:#ffd23f;border-radius:20px}.abc button.h2{background:#4fd6a0}
-.pk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;font-size:14px;font-weight:800;line-height:1;flex:none}.slim li:has(.pk){display:flex;align-items:center;gap:10px;min-height:26px}.pk.h1{border-radius:50%}
+.pk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;font-size:14px;font-weight:800;line-height:1;flex:none}.slim ul:has(.pk){padding-left:0;list-style:none}.slim ul:has(.pk) li{margin-bottom:8px}.slim li:has(.pk){display:flex;align-items:center;gap:10px;min-height:26px}.pk.h1{border-radius:50%}
 .fin .big.txt{font-size:clamp(50px,14vw,130px);line-height:1.05}
 .hc :is(.abc button,.dos .c,.pal .c){box-shadow:inset 0 0 0 2px var(--ink)}
 @media(max-height:640px){.abc button{height:40px}.keys.four button{height:46px}}
