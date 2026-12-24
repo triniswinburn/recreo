@@ -1,5 +1,8 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos'];
+const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'cuatro', 'ajedrez'];
+const LIVE = g => g === 'bloques' || GAMES[g].vs; // cada partida es distinta
+// Racha contra la IA: ganadas seguidas sin ayuda. Los empates y las ganadas con ayuda no la cortan
+const streak = r => { let n = 0; for (let i = r.length - 1; i >= 0 && r[i].w; i--) if (!r[i].h) n++; return n; };
 const LV = ['Suave', 'Media', 'Intensa', 'Experta', , 'Maestra', 'Élite', 'Leyenda'];
 // El 4 es el modo Sin fin de Bloques; los niveles van en este orden
 const LADDER = [0, 1, 2, 3, 5, 6, 7], SHOWN = [...LADDER, 4];
@@ -23,7 +26,7 @@ function merge(a, b) {
   for (const g of ORDER) for (let d = 0; d < 8; d++) {
     const x = a.g?.[g]?.[d], y = b.g?.[g]?.[d]; if (!x && !y) continue;
     const u = x || y, v = y || x, r = new Map([...u.r, ...v.r].map(q => [q.t, q]));
-    (o.g[g] ??= [])[d] = { w: Math.max(u.w, v.w), b: u.b && v.b ? Math.min(u.b, v.b) : u.b || v.b, s: Math.max(u.s, v.s), m: Math.max(u.m, v.m), k: Math.max(u.k, v.k), r: [...r.values()].sort((p, q) => p.t - q.t).slice(-12) };
+    (o.g[g] ??= [])[d] = { w: Math.max(u.w, v.w), b: u.b && v.b ? Math.min(u.b, v.b) : u.b || v.b, s: Math.max(u.s, v.s), m: Math.max(u.m, v.m), k: Math.max(u.k, v.k), r: [...r.values()].sort((p, q) => p.t - q.t).slice(-40) };
   }
   const lim = dayKey(new Date(Date.now() - 60 * 864e5));
   for (const q of [a, b]) {
@@ -153,6 +156,8 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
+    cuatro: () => { const m = [0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 2, 2, 1, 2, 1, 1]; return `<rect x="-2" y="-2" width="152" height="152" rx="5" fill="${k}"/>` + G((x, y, i) => `<circle cx="${17 + x * 38}" cy="${17 + y * 38}" r="15" fill="${['#2b4a4e', '#ffd23f', '#ff6a5e'][m[i]]}"/>` + (m[i] === 2 ? `<circle cx="${17 + x * 38}" cy="${17 + y * 38}" r="7" fill="none" stroke="${k}" stroke-width="3"/>` : '')); },
+    ajedrez: () => { const m = { 1: -6, 3: -4, 6: 5, 9: 2, 12: 1, 14: 6 }; return G((x, y, i) => `<rect x="${x * 37}" y="${y * 37}" width="37" height="37" fill="${(x + y) % 2 ? '#4f8a84' : w(.75)}"/>` + (m[i] ? `<svg x="${x * 37 + 4}" y="${y * 37 + 4}" width="29" height="29" ${manArt(m[i]).slice(4)}` : '')); },
     nono: () => { const m = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']; return m.map((r, y) => [...r].map((c, x) => sq(38 + x * 22, 38 + y * 22, c === 'X' ? k : w(.6), 20)).join('')).join('') + [2, 4, 4, 4, 2].map((v, i) => tx(48 + i * 22, 30, v, k, 16)).join('') + [1, 5, 5, 3, 1].map((v, i) => tx(25, 54 + i * 22, v, k, 16)).join('') + tx(8, 54, 1, k, 16); },
     dosmil: () => [[0, 0, 2, .75], [1, 0, 8, .5], [0, 1, 4, .62]].map(([x, y, t, o]) => sq(x * 76, y * 76, w(o), 70) + tx(x * 76 + 35, y * 76 + 47, t, k, 34)).join('') + sq(76, 76, k, 70) + tx(111, 123, '16', '#ffd55e', 34),
     palabra: () => ['LUNAR', 'JUEGO'].map((t, y) => [...t].map((c, x) => { const s = y ? 2 : x === 1 ? 2 : 0; return y ? `<rect x="${x * 30}" y="78" width="28" height="34" rx="3" fill="${k}"/>` + tx(x * 30 + 14, 102, c, '#fff', 20) : `<rect x="${x * 30}" y="38" width="28" height="34" rx="3" fill="${s ? k : w(.6)}"/>` + tx(x * 30 + 14, 62, c, s ? '#fff' : k, 20); }).join('')).join(''),
@@ -185,6 +190,7 @@ const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  cuatro: ['Connect 4, de Howard Wexler', ''], ajedrez: ['el ajedrez tradicional', ''],
   nono: ['los nonogramas japoneses', ''],
   dosmil: ['2048, de Gabriele Cirulli', 'Basado en 1024 y Threes.'], palabra: ['Wordle, de Josh Wardle', ''],
   frascos: ['los juegos de ordenar líquidos', 'Como Water Sort Puzzle.'],
@@ -194,7 +200,7 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses' };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -223,6 +229,7 @@ $('#logo').onclick = () => view === 'home' ? scrollTo({ top: 0, behavior: calm()
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  cuatro: 'Junta cuatro fichas seguidas', ajedrez: 'Dale jaque mate a su rey',
   nono: 'Sigue los números y aparece un dibujo',
   dosmil: 'Desliza y junta números iguales', palabra: 'Adivina la palabra secreta',
   frascos: 'Vierte y ordena los colores',
@@ -239,9 +246,9 @@ function home() {
     const st = live(g) ? `<svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg><span><span class="sr">Continuar en </span>${lvName(g, S.saved[g].d)}<br>${mmss(S.saved[g].t)}</span>` : points(g) ? `<span>Rango ${rank(g).n}</span>` : '<span>Nuevo</span>';
     return `<div class="tw" data-w="${g}" style="--a:${GAMES[g].color};--i:${n++}"><button class="tile" data-g="${g}"><b>${GAMES[g].name}</b><span class="ds">${BRIEF[g]}</span>${art(g)}<span class="st">${st}</span></button><button class="fav" data-f="${g}" aria-pressed="${isFav(g)}" title="${isFav(g) ? 'Quitar de favoritos' : 'Dejar en favoritos'}" aria-label="${GAMES[g].name} en favoritos">${STAR}</button></div>`;
   };
-  const sorted = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))], fv = favs(), rest = sorted.filter(g => !fv.includes(g));
-  const sec = (t, l) => l.length ? `<section>${fv.length ? `<h2>${t}</h2>` : ''}<div class="grid">${l.map(tile).join('')}</div></section>` : '';
-  $('#bento').innerHTML = sec('Favoritos', fv) + sec('Todos los juegos', rest);
+  const sorted = [...ORDER.filter(live).sort((a, b) => S.saved[b].ts - S.saved[a].ts), ...ORDER.filter(g => !live(g))], fv = favs(), free = sorted.filter(g => !fv.includes(g)), rest = free.filter(g => !GAMES[g].vs), duel = free.filter(g => GAMES[g].vs);
+  const sec = (t, l) => l.length ? `<section><h2>${t}</h2><div class="grid">${l.map(tile).join('')}</div></section>` : '';
+  $('#bento').innerHTML = sec('Favoritos', fv) + sec('En solitario', rest) + sec('Contra la IA', duel);
   let won = 0; for (const g in S.g) S.g[g].forEach(x => won += x?.w || 0);
   $('#sum').textContent = won ? `${won} ${won === 1 ? 'partida resuelta' : 'partidas resueltas'}, jugaste ${days} ${days === 1 ? 'día' : 'días'} esta semana` : 'Elige un juego y parte por el nivel suave.';
 }
@@ -257,6 +264,7 @@ $('#bento').addEventListener('click', e => { const f = e.target.closest('[data-f
 
 /* ---------- Dificultad ---------- */
 function bars(g, d) {
+  if (GAMES[g].vs) return '';
   const sc = d === 4, r = (S.g[g]?.[d]?.r || []).filter(q => q.w).slice(-10); if (r.length < 2) return '';
   const v = r.map(q => sc ? q.p : q.s), mx = Math.max(...v), best = sc ? mx : Math.min(...v);
   return `<div class="hist"><p>Tus últimas ${r.length} en ${lvName(g, d).toLowerCase()}. ${sc ? 'Más alta es más puntos.' : 'Más baja es más rápida.'}</p><div class="bars" role="img" aria-label="${v.map(x => sc ? x : mmss(x)).join(', ')}">${v.map((x, i) => `<i class="${x === best ? 'b' : ''}" style="--v:${Math.max(.08, x / (mx || 1))};--i:${i}"></i>`).join('')}</div></div>`;
@@ -264,9 +272,9 @@ function bars(g, d) {
 function setup(g) {
   const m = GAMES[g], el = $('#setup'), sv = savedOf(g), adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
   el.innerHTML = `<div class="wrap"><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p><button class="tx" id="fv" style="--i:1" aria-pressed="${isFav(g)}">${STAR}Favorito</button>${art(g)}</div><div class="in">
-  <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
+  <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : m.vs ? (x?.s ? `Mejor racha <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
   <div id="hs" style="--i:1"></div><div class="btns" style="--i:2"><button class="cta" id="go"></button></div></div></div></div>`;
-  const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? `Continuar en ${mmss(sv.t)}` : picked === 4 ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
+  const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? m.vs ? 'Continuar partida' : `Continuar en ${mmss(sv.t)}` : picked === 4 || m.vs ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
   upd(); el.querySelector('.lv').onchange = e => { picked = +e.target.value; snd(picked * 2); upd(); };
   $('#fv').onclick = () => { toggleFav(g); $('#fv').setAttribute('aria-pressed', isFav(g)); }; $('#go').onclick = () => toPlay(g, picked, sv && sv.d === picked);
 }
@@ -276,9 +284,9 @@ let P = null;
 function start(g, d, resume) {
   const m = GAMES[g], x = st(g, d), sv = S.saved[g], ok = resume && sv && !sv.x && sv.d === d;
   P = { g, d, id: Math.random(), t: ok ? sv.t : 0, h: ok ? sv.h : 0, hist: ok ? sv.hist || [] : [], over: false, asking: false, paused: false, seen: performance.now(), lvl: x.w + 1 };
-  const p = ok ? sv.p : m.make(E.rng(`${g}-${d}-${x.w + 1}-${x.k}${g === 'bloques' ? '-' + Date.now() : ''}`), d, x.w + x.k);
+  const p = ok ? sv.p : m.make(E.rng(`${g}-${d}-${x.w + 1}-${x.k}${LIVE(g) ? '-' + Date.now() : ''}`), d, x.w + x.k);
   const el = $('#play'); el.style.setProperty('--a', m.color);
-  el.innerHTML = `<header class="head"><h1>${m.name}<small>${lvName(g, d)}${d !== 4 ? `, nivel ${P.lvl}` : ''}</small></h1><button id="clock" aria-label="Mostrar u ocultar el tiempo"></button><button class="tx" id="bk" title="La partida queda guardada">Niveles</button><button class="tx" id="how">Ayuda</button></header><div class="stage"><div class="board"></div></div><div class="side"><div id="msg" role="status"></div><div id="ctl"></div><div class="tools" id="tools"></div></div>`;
+  el.innerHTML = `<header class="head"><h1>${m.name}<small>${lvName(g, d)}${d !== 4 && !m.vs ? `, nivel ${P.lvl}` : ''}</small></h1><button id="clock" aria-label="Mostrar u ocultar el tiempo"></button><button class="tx" id="bk" title="La partida queda guardada">Niveles</button><button class="tx" id="how">Ayuda</button></header><div class="stage"><div class="board"></div></div><div class="side"><div id="msg" role="status"></div><div id="ctl"></div><div class="tools" id="tools"></div></div>`;
   $('#ctl').style.cssText = 'display:grid;gap:10px';
   const me = P, msg = $('#msg'), alive = f => (...a) => P === me && f(...a); let base = '', mt;
   me.ctx = {
@@ -286,10 +294,10 @@ function start(g, d, resume) {
     locked: () => me.over || me.asking || me.paused || $('#help').open,
     tool: (i, n, f) => { const b = $h('button', 'tool'); b.innerHTML = ico(i) + `<span>${n}</span>`; b.onclick = () => { if (!me.over && !me.asking) f(); }; $('#tools').append(b); return b; },
     say: alive((t, sticky) => { if (me.asking) return; if (sticky) { base = t; if (!mt) msg.textContent = t; return; } clearTimeout(mt); mt = 0; msg.textContent = t || base; if (t) mt = setTimeout(() => { mt = 0; if (P === me && !me.asking) msg.textContent = base; }, 4200); }),
-    ask: (t, opts) => { me.asking = true; clearTimeout(mt); mt = 0; msg.textContent = t; opts.forEach(([n, f]) => { const b = $h('button', '', n); b.onclick = () => { me.asking = false; msg.textContent = base; f(); if (P === me) focusBoard(); }; msg.append(b); }); msg.querySelector('button').focus({ preventScroll: true }); },
+    ask: (t, opts) => { me.asking = true; clearTimeout(mt); mt = 0; msg.replaceChildren($h('p', '', t)); const row = $h('div', 'opts'); msg.append(row); opts.forEach(([n, f]) => { const b = $h('button', '', n); b.onclick = () => { me.asking = false; msg.textContent = base; f(); if (P === me) focusBoard(); }; row.append(b); }); msg.querySelector('button').focus({ preventScroll: true }); },
     push: s => { me.hist.push(s || JSON.stringify(me.ctx.v)); if (me.hist.length > 60) me.hist.shift(); },
     save: alive(() => store()), help: () => { me.h++; }, fail: () => record(0), renew: () => { st(g, d).k++; again(); },
-    win: alive((from, o = {}) => finish(true, from, o)), lose: alive(o => finish(false, null, o))
+    win: alive((from, o = {}) => finish(true, from, o)), lose: alive(o => finish(false, null, o)), end: alive((res, from, o = {}) => finish(res > 0, from, { ...o, res }))
   };
   el.querySelector('#bk').onclick = () => { store(); const t = $('#play .board'); if (P.t < 2 && !P.hist.length) S.saved[g] = { x: 1, ts: Date.now() }; toSetup(g, t); };
   $('#clock').onclick = () => { S.set.clock = !S.set.clock; tick(); saveLocal(); };
@@ -297,16 +305,16 @@ function start(g, d, resume) {
 }
 function finishMount() {
   const { ctx, api, g } = P, me = P;
-  if (!api.noUndo) ctx.tool('undo', 'Deshacer', () => { if (!me.hist.length) return ctx.say('No hay nada que deshacer.'); const v = JSON.parse(me.hist.pop()); for (const k in ctx.v) delete ctx.v[k]; Object.assign(ctx.v, v); snd(0); api.draw(); store(); });
+  if (!api.noUndo) ctx.tool('undo', 'Deshacer', () => { if (!me.hist.length) return ctx.say('No hay nada que deshacer.'); if (GAMES[g].vs) me.h++; const v = JSON.parse(me.hist.pop()); for (const k in ctx.v) delete ctx.v[k]; Object.assign(ctx.v, v); snd(0); api.draw(); store(); });
   if (!api.noHint) ctx.tool('bulb', 'Pista', () => { me.h++; snd(8); api.hint(); store(); });
   if (api.pausable) { const b = ctx.tool('redo', 'Pausa', () => { me.paused = !me.paused; b.setAttribute('aria-pressed', me.paused); ctx.say(me.paused ? 'En pausa' : ''); }); b.querySelector('svg').innerHTML = '<path d="M9 6v12M15 6v12"/>'; me.pause = b; }
   if (!api.noRestart) ctx.tool('redo', 'Reiniciar', () => again(true));
-  if (g !== 'bloques') ctx.tool('skip', 'Otro', () => { ctx.renew(); });
+  if (!LIVE(g)) ctx.tool('skip', 'Otro', () => { ctx.renew(); });
   tick(); if (!Object.values(S.g[g] || {}).some(x => x?.r.length) && !S.saved[g]) howTo(g);
 }
 function again(same) {
-  const { g, d, ctx } = P, p = ctx.p; leave(); S.saved[g] = same && g !== 'bloques' ? { d, p, v: GAMES[g].init(p), hist: [], t: 0, h: 0, ts: Date.now() } : { x: 1, ts: Date.now() };
-  start(g, d, same && g !== 'bloques'); P.api = GAMES[g].mount(P.ctx); finishMount(); saveLocal(); focusBoard();
+  const { g, d, ctx } = P, p = ctx.p; leave(); S.saved[g] = same && !LIVE(g) ? { d, p, v: GAMES[g].init(p), hist: [], t: 0, h: 0, ts: Date.now() } : { x: 1, ts: Date.now() };
+  start(g, d, same && !LIVE(g)); P.api = GAMES[g].mount(P.ctx); finishMount(); saveLocal(); focusBoard();
 }
 const focusBoard = () => { const b = P?.ctx.board; (b?.querySelector('[tabindex="0"]') || b)?.focus({ preventScroll: true }); };
 function store() { if (!P || P.over) return; count(); const { ctx } = P; S.saved[P.g] = JSON.parse(JSON.stringify({ d: P.d, p: ctx.p, v: ctx.v, hist: P.hist.slice(-20), t: P.t, h: P.h, ts: Date.now() })); saveLocal(); }
@@ -316,23 +324,29 @@ function tick() { if (!P) return; count(); const c = $('#clock'); if (c) { const
 setInterval(tick, 500);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (P) { const n = performance.now(); if (!P.over && !P.paused) P.t += Math.min(1.5, (n - P.seen) / 1000); P.seen = n; store(); if (P.pause && !P.paused && !P.over) P.pause.click(); } push(); } else if (P) P.seen = performance.now(); });
 function howTo(g) {
-  const m = GAMES[g], h = panel(m.name, `<ul>${m.how.map(x => `<li>${x}</li>`).join('')}</ul><p class="tiny">${g === 'bloques' ? 'La partida se guarda si sales.' : 'Las pistas son libres. El récord cuenta solo sin ayuda.'} Inspirado en ${CREDIT[g][0]}.</p><div class="duo"><button id="oth">Ajustes</button><button class="cta" id="ok">Jugar</button></div>`);
+  const m = GAMES[g], h = panel(m.name, `<ul>${m.how.map(x => `<li>${x}</li>`).join('')}</ul><p class="tiny">${m.vs ? 'Pista y Deshacer cuentan como ayuda: ganas igual, sin sumar a la racha.' : g === 'bloques' ? 'La partida se guarda si sales.' : 'Las pistas son libres. El récord cuenta solo sin ayuda.'} Inspirado en ${CREDIT[g][0]}.</p><div class="duo"><button id="oth">Ajustes</button><button class="cta" id="ok">Jugar</button></div>`);
   h.querySelector('#ok').onclick = () => h.close(); h.querySelector('#oth').onclick = settings; h.querySelector('#ok').focus();
 }
 $('#help').addEventListener('click', e => { if (e.target === $('#help')) $('#help').close(); });
 $('#help').addEventListener('close', () => { if (P) { P.seen = performance.now(); if (view === 'play') focusBoard(); } });
 
-function record(w, o = {}) { const x = st(P.g, P.d); x.r.push({ t: Date.now(), s: Math.round(P.t), h: P.h, w, p: o.score || 0 }); x.r = x.r.slice(-12); S.days[dayKey()] = (S.days[dayKey()] || 0) + 1; return x; }
+function record(w, o = {}) { const x = st(P.g, P.d); x.r.push({ t: Date.now(), s: Math.round(P.t), h: P.h, w, p: o.score || 0 }); x.r = x.r.slice(-40); S.days[dayKey()] = (S.days[dayKey()] || 0) + 1; return x; }
 function finish(won, from, o) {
   count(); const me = P; me.over = true; const { g, d } = me, x = st(g, d), before = { ...x, r: x.r.slice() }, rk = rank(g), t = Math.round(me.t), adv0 = advise(g);
-  record(won ? 1 : 0, o); if (o.m) x.m = Math.max(x.m, o.m); if (!won && GAMES[g].fresh) x.k++;
-  if (won) { x.w++; if (!me.h && (!x.b || t < x.b) && d !== 4) x.b = t; if (o.score) x.s = Math.max(x.s, o.score); }
+  const vs = GAMES[g].vs, tie = vs && !o.res; if (tie) me.h ||= 1;
+  record(won || tie ? 1 : 0, o); if (o.m) x.m = Math.max(x.m, o.m); if (!won && GAMES[g].fresh) x.k++;
+  if (won) { x.w++; if (!vs && !me.h && (!x.b || t < x.b) && d !== 4) x.b = t; if (o.score) x.s = Math.max(x.s, o.score); }
   S.saved[g] = { x: 1, ts: Date.now() }; saveLocal(true);
   if (won) [0, 2, 4, 5, 7, 9].forEach((n, i) => setTimeout(() => snd(n, .1), i * 75)); else snd(-5, .1);
   const past = before.r.filter(q => q.w && !q.h), avg = past.length > 1 ? past.reduce((s, q) => s + q.s, 0) / past.length : 0, L = lvName(g, d).toLowerCase(), adv = advise(g);
   // Mensajes con hechos: comparan solo con marcas propias
   let big = d === 4 ? String(o.score) : mmss(t), h, s = '';
-  if (!won) { big = o.big || String(o.m); h = o.text; s = o.sub ? o.sub : before.m && o.m > before.m ? `Es tu mejor intento en ${L}. Antes habías llegado a ${before.m}.` : before.m ? `Tu mejor intento en ${L} es ${Math.max(before.m, o.m)}.` : 'Ya tienes una marca que superar.'; }
+  if (vs) {
+    const run = streak(x.r); if (run > x.s) { x.s = run; saveLocal(true); }
+    big = won ? 'Ganaste' : tie ? 'Empate' : 'Perdiste'; h = won ? me.h ? 'Le ganaste a la IA con ayuda' : run > 1 ? `Llevas ${run} seguidas en ${L}` : `Le ganaste a la IA en ${L}` : tie ? 'Nadie ganó esta vez' : 'Esta vez ganó la IA';
+    s = won ? me.h ? `${before.s ? `Tu racha sigue en ${run}. ` : ''}Suma cuando ganas sin pistas ni deshacer.` : run > before.s && before.s ? 'Es tu mejor racha en este nivel.' : before.s ? `Tu mejor racha es ${x.s}.` : 'Gana la próxima y armas una racha.' : tie ? 'El empate no corta tu racha.' : `${x.s ? `Tu mejor racha en ${L} es ${x.s}. ` : ''}En la próxima ${turnOf(g, d) > 0 ? 'partes tú' : 'parte la IA'}.`;
+  }
+  else if (!won) { big = o.big || String(o.m); h = o.text; s = o.sub ? o.sub : before.m && o.m > before.m ? `Es tu mejor intento en ${L}. Antes habías llegado a ${before.m}.` : before.m ? `Tu mejor intento en ${L} es ${Math.max(before.m, o.m)}.` : 'Ya tienes una marca que superar.'; }
   else if (d === 4) { h = !before.s ? 'Tu primera marca' : o.score > before.s ? 'Nuevo récord' : 'Partida terminada'; s = before.s ? (o.score > before.s ? `Superaste tu récord por ${o.score - before.s} puntos.` : `Tu récord es ${before.s}.`) : 'Desde ahora compites contra este puntaje.'; }
   else if (me.h) { h = 'Resuelto con ayuda'; s = `Usaste ${me.h} ${me.h === 1 ? 'pista' : 'pistas'}. Avanzas igual, y el récord queda para una sin ayuda.`; }
   else if (!before.b) { h = `Tu primera marca en ${L}`; s = 'Sin pistas. Desde ahora compites contra este tiempo.'; }
@@ -344,7 +358,7 @@ function finish(won, from, o) {
   setTimeout(async () => {
     if (P !== me) return; const job = ++floodJob, end = await sweep(GAMES[g].color, circle(from), circle(from, 1), 700); if (job !== floodJob) return;
     const r2 = rank(g), nd = up ? adv : d, el = $('#done'); el.style.setProperty('--a', GAMES[g].color);
-    el.innerHTML = `<div class="wrap"><div class="fin in"><div class="big${o.big ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${!won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
+    el.innerHTML = `<div class="wrap"><div class="fin in"><div class="big${o.big || vs ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${vs && !up ? 'Otra partida' : !won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
     leave(); show('done'); setHash(g + '-fin'); end(); if (won) confetti(from); requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector('.rank i')?.style.setProperty('--v', Math.max(.02, r2.v)))); el.querySelector('h1').focus({ preventScroll: true }); say(`${h}. ${s}`);
     $('#nx').onclick = () => toPlay(g, nd);
   }, won ? (calm() ? 100 : 420) : 700);
