@@ -1,6 +1,6 @@
 # Recreo
 
-Dieciocho juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Cuatro en línea y Ajedrez.
+Veintiún juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Cuatro en línea y Ajedrez.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -25,7 +25,8 @@ El progreso se guarda solo en el navegador de cada persona.
 | `letras.js` | 2048, Palabra y Nonograma |
 | `dibujos.js` | Dibujos del Nonograma |
 | `lexico.js` | Palabras aceptadas al escribir |
-| `ia.js` | Reglas y rival de Cuatro en línea y Ajedrez, sin conexión |
+| `comunes.js` | Palabras frecuentes que la IA puede encontrar |
+| `ia.js` | Reglas y rival de los juegos contra la IA, sin conexión |
 | `rivales.js` | Interfaz de los juegos contra la IA |
 | `app.js` | Inicio, niveles, progreso, sonido y transiciones |
 | `style.css` | Estilos |
@@ -51,6 +52,9 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Palabra | Wordle, de Josh Wardle |
 | Nonograma | Nonogramas japoneses |
 | Cuatro en línea | Connect 4, de Howard Wexler |
+| Letras | Boggle, de Allan Turoff |
+| Memorice | Juego tradicional |
+| Puntos y cajas | La Pipopipette, de Édouard Lucas |
 | Ajedrez | Juego tradicional |
 | Mahjong | Mahjong solitario, creado por Brodie Lockard y popularizado como Shanghai |
 
@@ -58,7 +62,9 @@ Los nombres y marcas pertenecen a sus dueños. Recreo no está afiliado a ellos 
 
 La lista de palabras aceptadas en Palabra viene de [an-array-of-spanish-words](https://www.npmjs.com/package/an-array-of-spanish-words), con licencia MIT.
 
-Las figuras del Ajedrez y los dibujos del Nonograma, salvo los de 5 por 5, están adaptados de [Material Design Icons](https://pictogrammers.com/library/mdi/), con licencia Apache 2.0.
+El archivo `comunes.js` es una selección hecha con [wordfreq](https://github.com/rspeer/wordfreq), y se comparte con su licencia, CC BY-SA 4.0.
+
+Las figuras del Ajedrez, las cartas del Memorice y los dibujos del Nonograma, salvo los de 5 por 5, están adaptados de [Material Design Icons](https://pictogrammers.com/library/mdi/), con licencia Apache 2.0.
 
 ## Derechos
 

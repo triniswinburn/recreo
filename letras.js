@@ -151,6 +151,9 @@ Object.assign(GAMES, { nono: {
 const LEXI = {};
 function lexicon(L) {
   if (LEXI[L]) return LEXI[L]; if (typeof LEX === 'undefined') return { has: () => true };
-  const o = new Set(), s = LEX[L]; let p = ''; for (let i = 0; i < s.length;) { const c = +s[i++]; p = p.slice(0, c) + s.slice(i, i += L - c); o.add(p); }
-  return LEXI[L] = o;
+  return LEXI[L] = unpack(LEX[L], L);
+}
+function unpack(s, L) {
+  const o = new Set(); let p = ''; for (let i = 0; i < s.length;) { const c = +s[i++]; p = p.slice(0, c) + s.slice(i, i += L - c); o.add(p); }
+  return o;
 }

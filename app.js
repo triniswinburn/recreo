@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'cuatro', 'ajedrez'];
+const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'letras', 'memo', 'cajas', 'cuatro', 'ajedrez'];
 const LIVE = g => g === 'bloques' || GAMES[g].vs; // cada partida es distinta
 // Racha contra la IA: ganadas seguidas sin ayuda. Los empates y las ganadas con ayuda no la cortan
 const streak = r => { let n = 0; for (let i = r.length - 1; i >= 0 && r[i].w; i--) if (!r[i].h) n++; return n; };
@@ -143,7 +143,7 @@ async function toHome() {
 }
 async function toPlay(g, d, resume) {
   const job = ++floodJob; leave(); cur = g; setHash(g + '-jugar'); start(g, d, resume); show('play'); P.api = GAMES[g].mount(P.ctx); finishMount();
-  const end = await sweep(GAMES[g].color, FULL, inset(rectOf(P.ctx.board)), 520);
+  const br = rectOf(P.ctx.board), end = await sweep(GAMES[g].color, br ? FULL : circle(null, 1), br ? inset(br) : circle(null), 520);
   if (job !== floodJob) return; end();
   $('#flood').animate({ opacity: [1, 0] }, { duration: 1 }); if (!$('#help').open) focusBoard();
 }
@@ -156,6 +156,9 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
+    letras: () => G((x, y, i) => sq(x * 38, y * 38, [0, 5, 6, 11].includes(i) ? k : w(.6)) + tx(x * 38 + 17, y * 38 + 25, 'PSOLTAEIRMRANUDO'[i], [0, 5, 6, 11].includes(i) ? '#fff' : k)),
+    memo: () => [[0, 0, 0], [52, 0, -1], [104, 0, 16], [0, 76, -1], [52, 76, 0], [104, 76, -1]].map(([x, y, f]) => `<rect x="${x}" y="${y}" width="44" height="66" rx="4" fill="${f < 0 ? k : '#fff'}"/>` + (f < 0 ? `<circle cx="${x + 22}" cy="${y + 33}" r="7" fill="${w(.35)}"/>` : `<path transform="translate(${x + 6} ${y + 17}) scale(1.35)" d="${FACES[f][1]}" fill="${f ? '#ff6a5e' : k}"/>`)).join(''),
+    cajas: () => { const P = (x, y) => `${14 + x * 60} ${14 + y * 60}`; return `<path d="M14 14h60v60h-60z" fill="#ffd23f"/><path d="M74 74h60v60h-60z" fill="#ff6a5e"/>` + [[0, 0, 2, 0], [0, 1, 2, 1], [1, 2, 2, 2], [0, 0, 0, 1], [1, 0, 1, 2], [2, 1, 2, 2]].map(([a, b, c, e]) => `<path d="M${P(a, b)}L${P(c, e)}" stroke="${k}" stroke-width="8" stroke-linecap="round"/>`).join('') + E.range(9).map(i => `<circle cx="${14 + i % 3 * 60}" cy="${14 + (i / 3 | 0) * 60}" r="10" fill="${k}"/>`).join(''); },
     cuatro: () => { const m = [0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 2, 2, 1, 2, 1, 1]; return `<rect x="-2" y="-2" width="152" height="152" rx="5" fill="${k}"/>` + G((x, y, i) => `<circle cx="${17 + x * 38}" cy="${17 + y * 38}" r="15" fill="${['#2b4a4e', '#ffd23f', '#ff6a5e'][m[i]]}"/>` + (m[i] === 2 ? `<circle cx="${17 + x * 38}" cy="${17 + y * 38}" r="7" fill="none" stroke="${k}" stroke-width="3"/>` : '')); },
     ajedrez: () => { const m = { 1: -6, 3: -4, 6: 5, 9: 2, 12: 1, 14: 6 }; return G((x, y, i) => `<rect x="${x * 37}" y="${y * 37}" width="37" height="37" fill="${(x + y) % 2 ? '#4f8a84' : w(.75)}"/>` + (m[i] ? `<svg x="${x * 37 + 4}" y="${y * 37 + 4}" width="29" height="29" ${manArt(m[i]).slice(4)}` : '')); },
     nono: () => { const m = ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..']; return m.map((r, y) => [...r].map((c, x) => sq(38 + x * 22, 38 + y * 22, c === 'X' ? k : w(.6), 20)).join('')).join('') + [2, 4, 4, 4, 2].map((v, i) => tx(48 + i * 22, 30, v, k, 16)).join('') + [1, 5, 5, 3, 1].map((v, i) => tx(25, 54 + i * 22, v, k, 16)).join('') + tx(8, 54, 1, k, 16); },
@@ -190,6 +193,7 @@ const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  letras: ['Boggle, de Allan Turoff', ''], memo: ['el memorice tradicional', ''], cajas: ['Puntos y cajas, de Édouard Lucas', ''],
   cuatro: ['Connect 4, de Howard Wexler', ''], ajedrez: ['el ajedrez tradicional', ''],
   nono: ['los nonogramas japoneses', ''],
   dosmil: ['2048, de Gabriele Cirulli', 'Basado en 1024 y Threes.'], palabra: ['Wordle, de Josh Wardle', ''],
@@ -200,7 +204,7 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional' };
+const FROM = { reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional', letras: 'Boggle, de A. Turoff', memo: 'Tradicional', cajas: 'La Pipopipette, de É. Lucas' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -229,6 +233,7 @@ $('#logo').onclick = () => view === 'home' ? scrollTo({ top: 0, behavior: calm()
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  letras: 'Une letras y forma palabras', memo: 'Recuerda dónde está cada pareja', cajas: 'Une puntos y cierra cajas',
   cuatro: 'Junta cuatro fichas seguidas', ajedrez: 'Dale jaque mate a su rey',
   nono: 'Sigue los números y aparece un dibujo',
   dosmil: 'Desliza y junta números iguales', palabra: 'Adivina la palabra secreta',
@@ -329,7 +334,7 @@ const focusBoard = () => { const b = P?.ctx.board; (b?.querySelector('[tabindex=
 function store() { if (!P || P.over) return; count(); const { ctx } = P; S.saved[P.g] = JSON.parse(JSON.stringify({ d: P.d, p: ctx.p, v: ctx.v, hist: P.hist.slice(-20), t: P.t, h: P.h, ts: Date.now() })); saveLocal(); }
 function leave() { if (!P) return; const q = P; if (!q.over) store(); P = null; q.api?.destroy?.(); if ($('#help').open) $('#help').close(); }
 function count() { const n = performance.now(); if (P && !P.over && !P.paused && !$('#help').open && !document.hidden) P.t += Math.min(1.5, (n - P.seen) / 1000); if (P) P.seen = n; }
-function tick() { if (!P) return; count(); const c = $('#clock'); if (c) { const t = mmss(Math.floor(P.t)); c.textContent = S.set.clock ? t : 'Tiempo'; c.setAttribute('aria-label', S.set.clock ? `Tiempo ${t}, ocultar` : 'Tiempo oculto, mostrar'); } }
+function tick() { if (!P) return; count(); const c = $('#clock'); if (c) { const lf = P.api?.left?.(), on = S.set.clock || lf != null, t = mmss(lf != null ? Math.ceil(lf) : Math.floor(P.t)); c.textContent = on ? t : 'Tiempo'; c.setAttribute('aria-label', lf != null ? `Quedan ${t}` : S.set.clock ? `Tiempo ${t}, ocultar` : 'Tiempo oculto, mostrar'); } }
 setInterval(tick, 500);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (P) { const n = performance.now(); if (!P.over && !P.paused) P.t += Math.min(1.5, (n - P.seen) / 1000); P.seen = n; store(); if (P.pause && !P.paused && !P.over) P.pause.click(); } push(); } else if (P) P.seen = performance.now(); });
 function howTo(g) {
@@ -353,7 +358,7 @@ function finish(won, from, o) {
   if (vs) {
     const run = streak(x.r); if (run > x.s) { x.s = run; saveLocal(true); }
     big = won ? 'Ganaste' : tie ? 'Empate' : 'Perdiste'; h = won ? me.h ? 'Le ganaste a la IA con ayuda' : run > 1 ? `Llevas ${run} seguidas en ${L}` : `Le ganaste a la IA en ${L}` : tie ? 'Nadie ganó esta vez' : 'Esta vez ganó la IA';
-    s = won ? me.h ? `${before.s ? `Tu racha sigue en ${run}. ` : ''}Suma cuando ganas sin pistas ni deshacer.` : run > before.s && before.s ? 'Es tu mejor racha en este nivel.' : before.s ? `Tu mejor racha es ${x.s}.` : 'Gana la próxima y armas una racha.' : tie ? 'El empate no corta tu racha.' : `${x.s ? `Tu mejor racha en ${L} es ${x.s}. ` : ''}En la próxima ${turnOf(g, d) > 0 ? 'partes tú' : 'parte la IA'}.`;
+    s = won ? me.h ? `${before.s ? `Tu racha sigue en ${run}. ` : ''}Suma cuando ganas sin pistas ni deshacer.` : run > before.s && before.s ? 'Es tu mejor racha en este nivel.' : before.s ? `Tu mejor racha es ${x.s}.` : 'Gana la próxima y armas una racha.' : tie ? 'El empate no corta tu racha.' : `${x.s ? `Tu mejor racha en ${L} es ${x.s}. ` : ''}${GAMES[g].both ? '' : `En la próxima ${turnOf(g, d) > 0 ? 'partes tú' : 'parte la IA'}.`}`;
   }
   else if (!won) { big = o.big || String(o.m); h = o.text; s = o.sub ? o.sub : before.m && o.m > before.m ? `Es tu mejor intento en ${L}. Antes habías llegado a ${before.m}.` : before.m ? `Tu mejor intento en ${L} es ${Math.max(before.m, o.m)}.` : 'Ya tienes una marca que superar.'; }
   else if (d === 4) { h = !before.s ? 'Tu primera marca' : o.score > before.s ? 'Nuevo récord' : 'Partida terminada'; s = before.s ? (o.score > before.s ? `Superaste tu récord por ${o.score - before.s} puntos.` : `Tu récord es ${before.s}.`) : 'Desde ahora compites contra este puntaje.'; }
@@ -367,7 +372,7 @@ function finish(won, from, o) {
   setTimeout(async () => {
     if (P !== me) return; const job = ++floodJob, end = await sweep(GAMES[g].color, circle(from), circle(from, 1), 700); if (job !== floodJob) return;
     const r2 = rank(g), nd = up ? adv : d, el = $('#done'); el.style.setProperty('--a', GAMES[g].color);
-    el.innerHTML = `<div class="wrap"><div class="fin in"><div class="big${o.big || vs ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${vs && !up ? 'Otra partida' : !won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
+    el.innerHTML = `<div class="wrap"><div class="fin in"><div class="big${o.big || vs ? ' txt' : ''}">${big}</div><h1 tabindex="-1" style="--i:1;outline:0">${h}</h1><p style="--i:2">${s}</p><div style="--i:3">${bars(g, d)}${o.extra || ''}</div>${won ? `<div style="--i:4;margin-top:14px"><p>${r2.n > rk.n ? `Subiste a rango ${r2.n} en ${GAMES[g].name}` : `Rango ${r2.n}. Te ${r2.left === 1 ? 'falta 1 punto' : `faltan ${r2.left} puntos`} para el ${r2.n + 1}`}</p><div class="rank"><i style="--v:${r2.n > rk.n ? 0 : rk.v}"></i></div></div>` : ''}<div class="btns" style="--i:5"><button class="cta" id="nx">${vs && !up ? 'Otra partida' : !won ? 'Otra vez' : up ? `Probar ${LV[adv].toLowerCase()}` : d === 4 ? 'Otra vez' : `Nivel ${x.w + 1}`}</button></div></div></div>`;
     leave(); show('done'); setHash(g + '-fin'); end(); if (won) confetti(from); requestAnimationFrame(() => requestAnimationFrame(() => el.querySelector('.rank i')?.style.setProperty('--v', Math.max(.02, r2.v)))); el.querySelector('h1').focus({ preventScroll: true }); say(`${h}. ${s}`);
     $('#nx').onclick = () => toPlay(g, nd);
   }, won ? (calm() ? 100 : 420) : 700);
@@ -381,7 +386,7 @@ function confetti() {
 document.addEventListener('keydown', e => {
   if (view !== 'play' || !P || $('#help').open || e.ctrlKey && e.key !== 'z' || e.metaKey && e.key !== 'z' || e.altKey) return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); const b = [...document.querySelectorAll('.tool')].find(b => b.textContent === 'Deshacer'); b?.click(); return; }
-  if (e.key.toLowerCase() === 'p' && P.pause) return P.pause.click();
+  if (e.key.toLowerCase() === 'p' && P.pause && !P.api.left) return P.pause.click();
   if (P.ctx.locked()) return;
   const onBtn = document.activeElement?.closest?.('.side,.head'); if (onBtn && (e.key === ' ' || e.key === 'Enter')) return;
   if (P.api.key?.(e)) e.preventDefault(); else if (e.key === 'Escape') $('#play #bk').click();

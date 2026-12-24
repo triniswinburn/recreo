@@ -1,4 +1,4 @@
-/* Rivales de la IA: Cuatro en línea y Ajedrez. Reglas y búsqueda propias, sin interfaz y sin conexión.
+/* Rivales de la IA: Cuatro en línea, Ajedrez, Memorice, Puntos y cajas, y Letras. Reglas y búsqueda propias, sin interfaz y sin conexión.
    Cada nivel combina cuánto mira hacia adelante con cuánto se equivoca. */
 const IA = (() => {
   const now = () => (typeof performance !== 'undefined' ? performance : Date).now(), LATE = {};
@@ -122,8 +122,60 @@ const IA = (() => {
     if (best[0][1] > 29000 && lv) return best[0][0];
     let top = -1e9, pick = best[0][0]; for (const [m, s] of best) { const v = s + (rnd() + rnd() - 1) * L.fuzz; if (v > top) { top = v; pick = m; } } return pick;
   }
+
+  /* ---------- Memorice: la IA recuerda cada carta vista con probabilidad `keep` y olvida un poco por turno ---------- */
+  const MEMO = [.15, .3, .46, .6, null, .72, .84, .95];
+  const memoSee = (v, i, lv, rnd = Math.random) => { if (rnd() < MEMO[lv]) v.k[i] = 1; };
+  const memoFade = (v, lv, rnd = Math.random) => { for (const i in v.k) if (rnd() < (1 - MEMO[lv]) * .16) delete v.k[i]; };
+  function memoPick(v, faces, lv, rnd = Math.random) { // una carta por vez; v.u lleva la que ya dio vuelta
+    const free = range(faces.length).filter(i => !v.o[i] && !v.u.includes(i)), know = free.filter(i => v.k[i]), any = l => l[Math.floor(rnd() * l.length)];
+    if (v.u.length) { const m = know.find(i => faces[i] === faces[v.u[0]]); if (m != null) return m; const n = free.filter(i => !v.k[i]); return any(n.length ? n : free); }
+    for (const i of know) if (know.some(j => j !== i && faces[j] === faces[i])) return i;
+    const n = free.filter(i => !v.k[i]); return any(n.length ? n : free);
+  }
+
+  /* ---------- Puntos y cajas: n por n cajas. Líneas: primero las horizontales, (n+1) filas de n; luego las verticales, n filas de n+1 ---------- */
+  const NETS = {};
+  function net(n) {
+    if (NETS[n]) return NETS[n]; const H = (n + 1) * n, box = [], edge = range(2 * H).map(() => []);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const b = [y * n + x, (y + 1) * n + x, H + y * (n + 1) + x, H + y * (n + 1) + x + 1]; b.forEach(e => edge[e].push(box.length)); box.push(b); }
+    let s = 12345; const r = () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0; return NETS[n] = { n, H, N: 2 * H, box, edge, z: range(2 * H).map(() => [r() & 0x1fffff, r()]) };
+  }
+  const left = (g, e, b) => { let c = 0; for (const k of g.box[b]) if (!e[k]) c++; return c; };
+  const closes = (g, e, k) => g.edge[k].filter(b => left(g, e, b) === 1); // cajas que cierra jugar k
+  const gifts = (g, e, k) => { const f = e.slice(); f[k] = 1; let c = 0, m; while ((m = f.findIndex((v, i) => !v && closes(g, f, i).length)) >= 0) { c += closes(g, f, m).length; f[m] = 1; } return c; };
+  function dotsSolve(g, e, seen, d) { // diferencia de cajas para quien juega
+    if (!(++nodes & 255) && now() > stop) throw LATE;
+    let h1 = 0, h2 = 0, any = false; for (let i = 0; i < g.N; i++) if (e[i]) { h1 ^= g.z[i][0]; h2 ^= g.z[i][1]; } else any = true; if (!any) return 0;
+    const key = h1 * 4294967296 + (h2 >>> 0), got = seen.get(key); if (got !== undefined) return got;
+    let best = -99; for (const k of dotsTry(g, e)) { const c = closes(g, e, k).length; e[k] = 1; let s; try { s = c ? c + dotsSolve(g, e, seen) : -dotsSolve(g, e, seen); } finally { e[k] = 0; } if (s > best) best = s; } seen.set(key, best); return best;
+  }
+  function dotsTry(g, e) { // si hay cajas por cerrar: tomar una, o ceder las dos últimas de la cadena para conservar el control
+    for (let k = 0; k < g.N; k++) if (!e[k]) { const c = closes(g, e, k); if (!c.length) continue; if (c.length === 2) return [k]; const o = g.edge[k].find(b => !c.includes(b)); if (o == null || left(g, e, o) !== 2) return [k]; const z = g.box[o].find(q => !e[q] && q !== k), far = g.edge[z].find(b => b !== o); return far != null && left(g, e, far) === 1 || far != null && left(g, e, far) === 2 && false ? [k] : [k, z]; }
+    const l = []; for (let k = 0; k < g.N; k++) if (!e[k]) l.push(k); return l;
+  }
+  const DOTS = [{ take: .55, safe: .2, look: 0 }, { take: .85, safe: .5, look: 0 }, { take: 1, safe: .8, look: 0 }, { take: 1, safe: 1, look: 0 }, null, { take: 1, safe: 1, look: 14 }, { take: 1, safe: 1, look: 22 }, { take: 1, safe: 1, look: 34 }];
+  function playDots(e0, n, lv, rnd = Math.random, ms = 550) {
+    const g = net(n), L = DOTS[lv], e = e0.map(v => v ? 1 : 0), free = range(g.N).filter(k => !e[k]), any = l => l[Math.floor(rnd() * l.length)], grab = free.filter(k => closes(g, e, k).length), safe = free.filter(k => !closes(g, e, k).length && g.edge[k].every(b => left(g, e, b) > 2));
+    if (L.look >= free.length && !safe.length) { stop = now() + ms; nodes = 0; try { const seen = new Map(); let top = -99, o = []; for (const k of dotsTry(g, e)) { const c = closes(g, e, k).length; e[k] = 1; let s; try { s = c ? c + dotsSolve(g, e, seen) : -dotsSolve(g, e, seen); } finally { e[k] = 0; } if (s > top) { top = s; o = [k]; } else if (s === top) o.push(k); } return o[0]; } catch (x) { if (x !== LATE) throw x; } }
+    if (grab.length && rnd() < L.take) return grab[0]; if (safe.length && rnd() < L.safe) return any(safe); if (lv < 3) return any(free);
+    if (grab.length) return grab[0]; let top = 1e9, o = []; for (const k of free) { const c = gifts(g, e, k); if (c < top) { top = c; o = [k]; } else if (c === top) o.push(k); } return any(o);
+  }
+
+  /* ---------- Letras: tablero de 4 por 4, caminos por casillas vecinas sin repetir ---------- */
+  const NEAR = range(16).map(i => range(16).filter(j => j !== i && Math.abs(i % 4 - j % 4) < 2 && Math.abs((i >> 2) - (j >> 2)) < 2));
+  function trail(t, w) { // camino de una palabra, o null. Una casilla puede valer "qu"
+    const go = (i, k, used) => { const c = t[i]; if (!w.startsWith(c, k)) return null; used.push(i); if (k + c.length === w.length) return used; for (const j of NEAR[i]) if (!used.includes(j)) { const r = go(j, k + c.length, used); if (r) return r; } used.pop(); return null; };
+    for (let i = 0; i < 16; i++) { const r = go(i, 0, []); if (r) return r; } return null;
+  }
+  const bits = w => { let m = 0; for (const c of w) m |= 1 << (c === 'ñ' ? 26 : c.charCodeAt(0) - 97); return m; };
+  function findAll(t, words) { const no = ~bits(t.join('')); return words.filter(w => !(w.m & no) && trail(t, w.w)).map(w => w.w); }
+  const BAG = 'aaaaaaaaaaaaeeeeeeeeeeeeoooooooooiiiiiiuuuusssssssrrrrrrrnnnnnnlllllttttttddddccccmmmppbbghvyfzjñq';
+  const shake = rnd => { for (;;) { const t = range(16).map(() => BAG[Math.floor(rnd() * BAG.length)]), v = t.filter(c => 'aeiou'.includes(c)).length; if (v < 6 || v > 9 || t.filter(c => c === 'q').length > 1) continue; return t.map(c => c === 'q' ? 'qu' : c); } };
+  const wordPts = w => [0, 0, 0, 1, 1, 2, 3, 5][Math.min(7, w.length)];
+
   const fen = f => { const [a, t, c, e, h] = f.split(' '), b = []; for (const q of a.replace(/\//g, '')) if (q > '0' && q < '9') b.push(...Array(+q).fill(0)); else { const i = 'PNBRQK'.indexOf(q.toUpperCase()) + 1; b.push(q < 'a' ? i : -i); } return { b, t: t === 'w' ? 1 : -1, c: [...'KQkq'].reduce((s, k, i) => s + (c.includes(k) ? 1 << i : 0), 0), e: e === '-' ? -1 : 'abcdefgh'.indexOf(e[0]) + (8 - e[1]) * 8, h: +h || 0 }; };
   const perft = (P, d) => { if (!d) return 1; let n = 0; for (const m of moves(P)) { const u = doIt(P, m); if (!check(P, -P.t)) n += perft(P, d - 1); undo(P, m, u); } return n; };
-  return { land, four, play4, chess, legal, check, key, over, doIt, playC, from, to, promo, sort, fen, perft };
+  return { memoSee, memoFade, memoPick, net, left, closes, playDots, trail, bits, findAll, shake, wordPts, NEAR, land, four, play4, chess, legal, check, key, over, doIt, playC, from, to, promo, sort, fen, perft };
 })();
 if (typeof module !== 'undefined') module.exports = IA;
