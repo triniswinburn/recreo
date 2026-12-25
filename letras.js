@@ -64,11 +64,11 @@ Object.assign(GAMES, { dosmil: {
 palabra: {
   name: 'Palabra', color: '#b9d3ff', desc: 'Adivina la palabra secreta en pocos intentos.', fresh: true,
   subs: ['5 letras, 8 intentos', '5 letras, 6 intentos', '6 letras, 6 intentos', '7 letras, 6 intentos', , '5 letras, palabras menos comunes', '6 letras, menos comunes', '7 letras, menos comunes'],
-  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', '<b class="pk h2">A</b><span>Verde y cuadrada: está en su lugar.</span>', '<b class="pk h1">A</b><span>Amarilla y redonda: va en otro lugar.</span>', '<b class="pk h0">A</b><span>Gris: no está en la palabra.</span>', 'Toca una letra verde para fijarla en tu próxima palabra, y tócala de nuevo para soltarla. Con teclado, usa el número de su posición.', 'Las tildes no importan, y la Ñ es una letra aparte.'],
+  how: ['Escribe una palabra y envíala. Cada letra te da una pista.', 'Toca cualquier casilla de tu fila para escribir ahí.', '<b class="pk h2">A</b><span>Verde y cuadrada: está en su lugar.</span>', '<b class="pk h1">A</b><span>Amarilla y redonda: va en otro lugar.</span>', '<b class="pk h0">A</b><span>Gris: no está en la palabra.</span>', 'Toca una letra verde para fijarla, y de nuevo para soltarla.', 'Teclado: flechas para moverte y números para fijar.', 'Las tildes no importan, y la Ñ es una letra aparte.'],
   make: (r, d, lv) => { const l = PAL[d].split(' '), k = E.shuffle(E.rng('palabra' + d), E.range(l.length)), s = l[k[lv % l.length]]; return { s, w: E.plain(s), t: d ? 6 : 8 }; },
   init: () => ({ g: [], c: '', h: [], k: [] }), // g intentos, c lo que escribes (con espacios), h pistas, k posiciones fijadas
   mount(ctx) {
-    const { p } = ctx, L = p.w.length, b = ctx.board, V = () => ctx.v, K = {}; let busy = false, dead = false;
+    const { p } = ctx, L = p.w.length, b = ctx.board, V = () => ctx.v, K = {}; let busy = false, dead = false, at = 0; // at: casilla donde se escribe, o -1 si la fila está completa
     b.className = 'board fresh pal'; b.style.setProperty('--w', L); b.style.setProperty('--h', p.t); b.tabIndex = 0; b.setAttribute('role', 'group'); b.setAttribute('aria-label', `Palabra de ${L} letras, ${p.t} intentos`); b.parentElement.style.setProperty('--mh', p.t * 27 + 'px');
     const cells = E.range(L * p.t).map(i => { const c = $h('div', 'c'); c.setAttribute('role', 'img'); c.style.setProperty('--x', i % L); c.style.setProperty('--y', (i / L) | 0); c.append($h('span')); b.append(c); return c; });
     setTimeout(() => b.classList.remove('fresh'), 1200);
@@ -80,44 +80,46 @@ palabra: {
     // Lo que ya se sabe: letras verdes y pistas. Solo esas se pueden fijar
     const known = i => V().h.includes(i) || V().g.some(g => g[i] === p.w[i]), pins = () => V().k ??= [];
     const slots = () => { const a = [...V().c.padEnd(L)]; pins().forEach(i => a[i] = p.w[i]); return a; }, keep = a => { V().c = a.join('').trimEnd(); };
+    const gap = (a, i) => { for (let k = 0; k < L; k++) { const j = (i + k) % L; if (a[j] === ' ') return j; } return -1; }, go = i => { at = i; row(); };
+    const walk = s => { let i = at < 0 ? (s < 0 ? L : -1) : at; do i += s; while (i >= 0 && i < L && pins().includes(i)); if (i >= 0 && i < L) go(i); };
     function row() {
-      const v = V(), y = v.g.length, a = slots(), next = a.indexOf(' '); if (y >= p.t) return;
+      const v = V(), y = v.g.length, a = slots(); if (y >= p.t) return; if (at >= 0 && pins().includes(at)) at = gap(a, at);
       for (let i = 0; i < L; i++) {
-        const j = y * L + i, c = cells[j], ch = a[i].trim(), up = p.w[i].toUpperCase(), k = known(i), pin = pins().includes(i); put(c, ch, -1, j); if (i === next) c.classList.add('cur'); if (k) c.classList.add('can');
+        const j = y * L + i, c = cells[j], ch = a[i].trim(), up = p.w[i].toUpperCase(), k = known(i), pin = pins().includes(i); put(c, ch, -1, j); c.classList.toggle('cur', i === at); c.classList.add('now'); if (i === at) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); if (k) c.classList.add('can');
         if (k && !ch) { c.firstChild.textContent = up; c.classList.add('tip'); } if (pin) c.classList.add('pin');
-        c.setAttribute('role', k ? 'button' : 'img'); if (k) { c.setAttribute('aria-pressed', pin); c.setAttribute('aria-label', `Letra ${i + 1}: ${ch && !pin ? ch.toUpperCase() + ' escrita. ' : ''}${up} va aquí, ${pin ? 'fijada' : 'toca para fijarla'}`); } else c.removeAttribute('aria-pressed');
+        c.setAttribute('role', 'button'); if (k) { c.setAttribute('aria-pressed', pin); c.setAttribute('aria-label', `Letra ${i + 1}: ${ch && !pin ? ch.toUpperCase() + ' escrita. ' : ''}${up} va aquí, ${pin ? 'fijada' : 'toca para fijarla'}`); } else { c.removeAttribute('aria-pressed'); c.setAttribute('aria-label', `Letra ${i + 1}: ${ch ? ch.toUpperCase() : 'vacía'}, toca para escribir aquí`); }
       }
     }
     function hold(i) {
-      if (busy || ctx.locked()) return; if (!known(i)) return ctx.say('Solo puedes fijar las letras verdes.'); const a = slots(), k = pins(), at = k.indexOf(i), up = p.w[i].toUpperCase();
-      if (at >= 0) { k.splice(at, 1); a[i] = ' '; } else { k.push(i); a[i] = p.w[i]; } keep(a); row(); replay(cells[V().g.length * L + i], 'tap'); snd(at >= 0 ? 0 : 6, .06); left(); ctx.say(at >= 0 ? `Soltaste la ${up}.` : `${up} queda fija.`); ctx.save();
+      if (busy || ctx.locked()) return; if (!known(i)) { snd(1, .03); return go(i); } const a = slots(), k = pins(), was = k.indexOf(i), up = p.w[i].toUpperCase();
+      if (was >= 0) { k.splice(was, 1); a[i] = ' '; at = i; } else { k.push(i); a[i] = p.w[i]; if (at === i || at < 0) at = gap(a, i); } keep(a); row(); replay(cells[V().g.length * L + i], 'tap'); snd(was >= 0 ? 0 : 6, .06); left(); ctx.say(was >= 0 ? `Soltaste la ${up}.` : `${up} queda fija.`); ctx.save();
     }
     b.addEventListener('click', e => { const n = cells.indexOf(e.target.closest('.c')), v = V(); if (n < 0) return; const y = (n / L) | 0, i = n % L; if (y === v.g.length || v.g[y]?.[i] === p.w[i]) hold(i); });
     const left = () => { const n = p.t - V().g.length; const tip = V().g.length && !pins().length && E.range(L).some(known) ? '. Toca una verde para fijarla' : ''; ctx.say((n === 1 ? 'Te queda un intento' : `Te quedan ${n} intentos`) + tip, true); };
-    function draw() { const v = V(); cells.forEach((c, i) => put(c, '', -1, i)); v.g.forEach((g, y) => E.wordMark(g, p.w).forEach((s, i) => put(cells[y * L + i], g[i], s, y * L + i))); row(); keys(); left(); }
-    function type(ch) { const a = slots(), i = a.indexOf(' '); if (busy || i < 0) return; a[i] = ch; keep(a); row(); replay(cells[V().g.length * L + i], 'tap'); snd(2, .03); ctx.say(''); }
-    function back() { const a = slots(); let i = L - 1; while (i >= 0 && (a[i] === ' ' || pins().includes(i))) i--; if (busy || i < 0) return; a[i] = ' '; keep(a); row(); snd(0, .03); }
+    function draw() { const v = V(); cells.forEach((c, i) => put(c, '', -1, i)); v.g.forEach((g, y) => E.wordMark(g, p.w).forEach((s, i) => put(cells[y * L + i], g[i], s, y * L + i))); at = gap(slots(), 0); row(); keys(); left(); }
+    function type(ch) { const a = slots(), i = at; if (busy || i < 0) return; a[i] = ch; keep(a); at = gap(a, i); row(); replay(cells[V().g.length * L + i], 'tap'); snd(2, .03); ctx.say(''); }
+    function back() { const a = slots(); let i = at < 0 ? L - 1 : at; if (busy) return; if (at < 0 || a[i] === ' ' || pins().includes(i)) { if (at >= 0) i--; while (i >= 0 && pins().includes(i)) i--; } if (i < 0) return; a[i] = ' '; keep(a); at = i; row(); snd(0, .03); }
     function no(t) { ctx.say(t); snd(-3, .05); const y = V().g.length; for (let i = 0; i < L; i++) replay(cells[y * L + i], 'shake'); }
     function send() {
       const v = V(), w = slots().join(''); if (busy) return; if (w.includes(' ')) return no(`Faltan letras: la palabra tiene ${L}.`);
       if (v.g.includes(w)) return no('Esa ya la probaste.'); if (w !== p.w && !lexicon(L).has(w)) return no('No encontré esa palabra. Prueba otra.');
       const y = v.g.length, g = w, m = E.wordMark(g, p.w), win = g === p.w; v.g.push(g); v.c = ''; busy = true; ctx.save();
       const step = calm() ? 0 : 170;
-      m.forEach((s, i) => setTimeout(() => { if (dead) return; const c = cells[y * L + i]; put(c, g[i], s, y * L + i); c.setAttribute('role', 'img'); c.removeAttribute('aria-pressed'); replay(c, 'flip'); snd(s === 2 ? 5 + i : s ? 3 : 0, .07); }, i * step));
+      m.forEach((s, i) => setTimeout(() => { if (dead) return; const c = cells[y * L + i]; put(c, g[i], s, y * L + i); c.setAttribute('role', 'img'); c.removeAttribute('aria-pressed'); c.removeAttribute('aria-current'); replay(c, 'flip'); snd(s === 2 ? 5 + i : s ? 3 : 0, .07); }, i * step));
       setTimeout(() => {
         if (dead) return; busy = false; keys(); say(`${g.toUpperCase()}. ` + m.map((s, i) => `${g[i].toUpperCase()} ${SAY[s]}`).join(', '));
         if (win) { for (let i = 0; i < L; i++) { cells[y * L + i].style.setProperty('--k', i); replay(cells[y * L + i], 'hop'); } return ctx.win(cells[y * L + (L >> 1)], { note: `La palabra era ${p.s}. ` }); }
         if (v.g.length >= p.t) { const n = Math.max(...v.g.map(q => E.wordMark(q, p.w).filter(s => s === 2).length)); return ctx.lose({ big: p.s, text: 'Esa era la palabra', sub: n ? `Llegaste a tener ${n} ${n === 1 ? 'letra' : 'letras'} en su lugar. La próxima será otra palabra.` : 'La próxima será otra palabra.' }); }
-        row(); left();
+        at = gap(slots(), 0); row(); left();
       }, L * step + (calm() ? 0 : 260));
     }
     draw();
     return { draw, noUndo: true, noRestart: true, destroy() { dead = true; }, hint() {
       const v = V(); if (busy) return; const seen = new Set(v.h); v.g.forEach(g => E.wordMark(g, p.w).forEach((s, i) => { if (s === 2) seen.add(i); }));
       const o = E.range(L).filter(i => !seen.has(i)); if (!o.length) return ctx.say('Ya conoces todas las letras. Escríbela completa.');
-      const i = o[(p.w.charCodeAt(0) + v.h.length * 3) % o.length]; v.h.push(i); v.c = ''; row(); ctx.say(`La letra ${i + 1} es ${p.w[i].toUpperCase()}.`); b.focus({ preventScroll: true });
+      const i = o[(p.w.charCodeAt(0) + v.h.length * 3) % o.length]; v.h.push(i); row(); ctx.say(`La letra ${i + 1} es ${p.w[i].toUpperCase()}.`); b.focus({ preventScroll: true });
     }, key(e) {
-      if (e.key === 'Enter') { send(); return true; } if (e.key === 'Backspace') { back(); return true; }
+      if (e.key === 'Enter') { send(); return true; } if (e.key === 'Backspace') { back(); return true; } if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!busy) walk(e.key === 'ArrowLeft' ? -1 : 1); return true; }
       const ch = e.key.length === 1 ? E.plain(e.key.toLowerCase()) : ''; if (/^[a-zñ]$/.test(ch)) { type(ch); return true; } if (+e.key >= 1 && +e.key <= L) { hold(e.key - 1); return true; } return false;
     } };
   }
