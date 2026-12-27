@@ -177,6 +177,25 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 @keyframes hitc{0%,50%{color:var(--bad)}}@keyframes tip{0%,60%{color:light-dark(#d97a00,var(--a))}30%{color:inherit}100%{color:light-dark(#d97a00,var(--a))}}
 .fresh.fle g{animation:fade .5s backwards;animation-delay:calc(var(--k)*14ms + .1s)}@keyframes fade{from{opacity:0}}
 
+/* Bandejas */
+.board.tray{display:block}.tray canvas{width:100%;height:100%;display:block}.fresh.tray{animation:rise .5s var(--ease)}
+.tb{position:absolute;pointer-events:none;opacity:0}
+
+/* Autitos */
+.jam{border-radius:4px;background:light-dark(#e6edea,#143338);box-shadow:0 0 0 4px light-dark(#0c2326,#6f959b)}
+.jam .lot{margin:3px;border-radius:4px;background:light-dark(#f4f8f6,#1a3d43)}
+.jam .exit{position:absolute;right:-5px;top:calc(100%/3);width:7px;height:calc(100%/6);background:light-dark(#e6edea,#143338)}
+.jam .exit::before{content:"";position:absolute;left:2px;top:50%;width:9px;height:9px;border:solid var(--ink);border-width:3px 3px 0 0;transform:translateY(-50%) rotate(45deg)}
+.car{position:absolute;left:calc(var(--p)*100%/6);top:calc(var(--f)*100%/6);width:calc(var(--l)*100%/6);height:calc(100%/6);transition:left .24s var(--ease),top .24s var(--ease),transform .7s cubic-bezier(.6,0,.9,.5),opacity .2s;z-index:1}
+.car.v{left:calc(var(--f)*100%/6);top:calc(var(--p)*100%/6);width:calc(100%/6);height:calc(var(--l)*100%/6)}
+.car svg{position:absolute;left:0;top:0;width:100%;height:100%;transition:filter .2s}
+.car.v svg{width:calc(100%*var(--l));height:calc(100%/var(--l));transform-origin:0 0;transform:translateX(calc(100%/var(--l))) rotate(90deg)}
+.car.grab{transition:none;z-index:3}.car.grab svg{filter:drop-shadow(0 3px 5px rgb(12 35 38/.35))}
+.car.sel::after,.car:focus-visible::after{content:"";position:absolute;inset:3px;border-radius:8px;box-shadow:0 0 0 3px var(--ink)}.car:focus-visible{outline:0;z-index:4}
+.car.bye{transform:translateX(260%);opacity:0;transition:transform .6s cubic-bezier(.6,0,.9,.5),opacity .12s .48s;z-index:4}
+.car.nope svg{animation:nope .3s}@keyframes nope{30%{translate:-3px 0}70%{translate:3px 0}}
+.fresh .car{animation:pop .45s var(--spring) backwards;animation-delay:.12s}
+
 /* Frascos */
 .cards.fra{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--fw)*.62) calc(var(--fw)*.42);padding-inline:calc((100% - var(--fc)*var(--fw)*1.42)/2)}
 .fk{position:relative;flex:none;width:var(--fw);height:calc(var(--fw)*(var(--cap)*.78 + .3));transition:translate .25s var(--spring)}

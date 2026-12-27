@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), root = document.documentElement;
-const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'vibora', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'letras', 'memo', 'cajas', 'reversi', 'cuatro', 'ajedrez'];
+const ORDER = ['reinas', 'sudoku', 'palabra', 'bloques', 'autitos', 'vibora', 'bandejas', 'trazo', 'dosmil', 'flechas', 'suma', 'conecta', 'solitario', 'buscaminas', 'piramide', 'retazos', 'nono', 'mahjong', 'frascos', 'letras', 'memo', 'cajas', 'reversi', 'cuatro', 'ajedrez'];
 const LIVE = g => g === 'bloques' || GAMES[g].vs; // cada partida es distinta
 // Racha contra la IA: ganadas seguidas sin ayuda. Los empates y las ganadas con ayuda no la cortan
 const streak = r => { let n = 0; for (let i = r.length - 1; i >= 0 && r[i].w; i--) if (!r[i].h) n++; return n; };
@@ -156,6 +156,8 @@ const art = g => {
   const G = (fn, n = 4) => E.range(n * n).map(i => fn(i % n, (i / n) | 0, i)).join('');
   const crown = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${k}">${CROWN.replace(/<\/?svg[^>]*>/g, '')}</g>`;
   const A = {
+    autitos: () => `<rect x="-2" y="-2" width="152" height="152" rx="5" fill="${k}"/>` + [[2, 52, 2, '#ff4b45', 0, 1], [102, 4, 3, '#ffd23f', 1], [2, 4, 2, '#4aa8ff', 0], [4, 102, 2, '#b5dc3c', 0]].map(([x, y, l, f, v, m]) => `<svg x="${x}" y="${y}" width="${v ? 44 : l * 46}" height="${v ? l * 46 : 44}" viewBox="0 0 ${v ? 100 : l * 100} ${v ? l * 100 : 100}" style="--q:${f}"><g ${v ? 'transform="translate(100) rotate(90)"' : ''}>${carArt(l, m).replace(/<\/?svg[^>]*>/g, '')}</g></svg>`).join(''),
+    bandejas: () => { const cup = (x, y, f) => `<circle cx="${x}" cy="${y}" r="10" fill="#fff"/><circle cx="${x}" cy="${y}" r="7.500" fill="${f}"/>`, tray = (x, y, a, b, f, n) => `<rect x="${x}" y="${y}" width="${a * 48 - 3}" height="${b * 48 - 3}" rx="5" fill="${f}"/>` + E.range(a * b * 4).map(i => { const X = x + 12 + i % (a * 2) * 23, Y = y + 12 + (i / (a * 2) | 0) * 22; return i < n ? cup(X, Y, f) : `<circle cx="${X}" cy="${Y}" r="7.500" fill="rgb(12 35 38/.26)"/>`; }).join(''); return ['#35bd82', '#35bd82', '#ff8ac8', '#ff8ac8', '#ff8ac8', '#ffd23f'].map((f, i) => cup(12 + i * 24.500, 14, f)).join('') + tray(2, 44, 2, 1, '#35bd82', 5) + tray(101, 44, 1, 2, '#ff8ac8', 0) + tray(2, 93, 2, 1, '#ffd23f', 0); },
     vibora: () => `<rect x="-2" y="-2" width="152" height="152" rx="5" fill="${k}"/><path d="M20 128H74V92H34V56H92V24H112" fill="none" stroke="#8fe6a8" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><rect x="101" y="12" width="24" height="24" rx="6" fill="#c9f7a6"/><circle cx="116" cy="19" r="2.600" fill="${k}"/><circle cx="116" cy="29" r="2.600" fill="${k}"/><circle cx="116" cy="94" r="10" fill="#ff6a5e"/><path d="M116 86l5-7" stroke="#8fe6a8" stroke-width="3.500" stroke-linecap="round"/>`,
     reversi: () => { const m = [0, 0, 2, 0, 0, 1, 2, 0, 1, 1, 1, 2, 0, 2, 0, 0]; return G((x, y, i) => sq(x * 38, y * 38, m[i] ? '#2c6f69' : '#4f938b', 35) + (m[i] ? `<circle cx="${x * 38 + 17.5}" cy="${y * 38 + 17.5}" r="13" fill="${['', '#ffd23f', '#ff6a5e'][m[i]]}"/>` + (m[i] === 2 ? `<circle cx="${x * 38 + 17.5}" cy="${y * 38 + 17.5}" r="6" fill="none" stroke="${k}" stroke-width="3"/>` : '') : '')); },
     letras: () => G((x, y, i) => sq(x * 38, y * 38, [1, 2, 3].includes(i) ? k : w(.6)) + tx(x * 38 + 17, y * 38 + 25, 'PSOLTAEIRMRANUDO'[i], [1, 2, 3].includes(i) ? '#fff' : k)),
@@ -195,6 +197,7 @@ const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 /* ---------- Créditos: ninguno de estos juegos es creación propia ---------- */
 const CREDIT = {
+  autitos: ['Rush Hour, de Nob Yoshigahara', ''], bandejas: ['Coffee Mania', ''],
   vibora: ['Snake, del Nokia 6110', 'Creado por Taneli Armanto. Viene de Blockade, de 1976.'],
   reversi: ['Reversi, un juego inglés del siglo XIX', ''],
   letras: ['Boggle, de Allan Turoff', ''], memo: ['el memorice tradicional', ''], cajas: ['Puntos y cajas, de Édouard Lucas', ''],
@@ -208,7 +211,7 @@ const CREDIT = {
   buscaminas: ['Buscaminas', 'Juego clásico, popularizado por Microsoft.'], piramide: ['Pirámide', 'Solitario tradicional de naipes.'], retazos: ['Patches, de LinkedIn', 'Emparentado con Shikaku, de Nikoli.'],
   mahjong: ['Mahjong solitario', 'Creado por Brodie Lockard y popularizado como Shanghai.']
 };
-const FROM = { vibora: 'Snake, de T. Armanto', reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional', reversi: 'Clásico del siglo XIX', letras: 'Boggle, de A. Turoff', memo: 'Tradicional', cajas: 'La Pipopipette, de É. Lucas' };
+const FROM = { autitos: 'Rush Hour, de N. Yoshigahara', bandejas: 'Coffee Mania', vibora: 'Snake, de T. Armanto', reinas: 'Queens, de LinkedIn', sudoku: 'Clásico, de Howard Garns', trazo: 'Zip, de LinkedIn', bloques: 'Tetris, de A. Pázhitnov', flechas: 'Arrows: Puzzle Escape', suma: 'Sumbreak, de LinkedIn', conecta: 'Flow Free y Numberlink', solitario: 'Klondike, tradicional', buscaminas: 'Minesweeper, clásico', piramide: 'Naipes, tradicional', retazos: 'Patches, de LinkedIn', mahjong: 'Shanghai, de B. Lockard', frascos: 'Water Sort Puzzle', dosmil: '2048, de G. Cirulli', palabra: 'Wordle, de J. Wardle', nono: 'Nonogramas japoneses', cuatro: 'Connect 4, de H. Wexler', ajedrez: 'Tradicional', reversi: 'Clásico del siglo XIX', letras: 'Boggle, de A. Turoff', memo: 'Tradicional', cajas: 'La Pipopipette, de É. Lucas' };
 const panel = (title, body) => { const h = $('#help'); h.onchange = null; h.className = 'slim'; h.innerHTML = `<header><h2 id="helpT">${title}</h2><button class="ic" id="x" aria-label="Cerrar">${ico('x')}</button></header>${body}`; h.querySelector('#x').onclick = () => h.close(); if (!h.open) h.showModal(); return h; };
 function credits() {
   panel('Créditos', `<p>Ninguno de estos juegos es de mi creación. Cada uno se inspira en:</p><dl class="cred">${ORDER.map(g => `<div><dt>${GAMES[g].name}</dt><dd>${FROM[g]}</dd></div>`).join('')}</dl><p class="tiny">Las marcas son de sus dueños, sin afiliación con Recreo. Código y diseño © 2026 triniswinburn.</p>`);
@@ -237,6 +240,7 @@ $('#logo').onclick = () => view === 'home' ? scrollTo({ top: 0, behavior: calm()
 const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200l2.700 5.700 6.100.800-4.500 4.300 1.100 6.200L12 17.200l-5.400 3 1.100-6.200L3.200 9.700l6.100-.8z"/></svg>';
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
+  autitos: 'Despeja el paso y saca el auto rojo', bandejas: 'Llena cada bandeja con su color',
   vibora: 'Come, crece y no choques',
   reversi: 'Encierra fichas y dalas vuelta',
   letras: 'Une letras y forma palabras', memo: 'Recuerda dónde está cada pareja', cajas: 'Une puntos y cierra cajas',

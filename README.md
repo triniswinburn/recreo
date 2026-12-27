@@ -1,6 +1,6 @@
 # Recreo
 
-Veintitrés juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Víbora, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
+Veinticinco juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -27,6 +27,8 @@ El progreso se guarda solo en el navegador de cada persona.
 | `lexico.js` | Palabras aceptadas al escribir |
 | `comunes.js` | Palabras frecuentes que la IA puede encontrar |
 | `vibora.js` | Víbora |
+| `autitos.js` | Autitos y sus tableros verificados |
+| `bandejas.js` | Bandejas: generador, buscador de salidas y juego |
 | `ia.js` | Reglas y rival de los juegos contra la IA, sin conexión |
 | `rivales.js` | Interfaz de los juegos contra la IA |
 | `app.js` | Inicio, niveles, progreso, sonido y transiciones |
@@ -51,6 +53,8 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Frascos | Juegos de ordenar líquidos, como Water Sort Puzzle |
 | 2048 | 2048, de Gabriele Cirulli, basado en 1024 y Threes |
 | Víbora | Snake, de Taneli Armanto para Nokia, basado en Blockade |
+| Autitos | Rush Hour, de Nob Yoshigahara |
+| Bandejas | Coffee Mania |
 | Palabra | Wordle, de Josh Wardle |
 | Nonograma | Nonogramas japoneses |
 | Cuatro en línea | Connect 4, de Howard Wexler |
