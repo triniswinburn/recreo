@@ -182,7 +182,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .tb{position:absolute;pointer-events:none;opacity:0}
 
 /* Autitos */
-.jam{border-radius:4px;background:light-dark(#e6edea,#143338);box-shadow:0 0 0 4px light-dark(#0c2326,#6f959b)}
+.jam{border-radius:4px;background:light-dark(#e6edea,#143338)}
 .jam .lot{margin:3px;border-radius:4px;background:light-dark(#f4f8f6,#1a3d43)}
 .jam .exit{position:absolute;right:-5px;top:calc(100%/3);width:7px;height:calc(100%/6);background:light-dark(#e6edea,#143338)}
 .jam .exit::before{content:"";position:absolute;left:2px;top:50%;width:9px;height:9px;border:solid var(--ink);border-width:3px 3px 0 0;transform:translateY(-50%) rotate(45deg)}
