@@ -178,7 +178,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .fresh.fle g{animation:fade .5s backwards;animation-delay:calc(var(--k)*14ms + .1s)}@keyframes fade{from{opacity:0}}
 
 /* Bandejas */
-.board.tray{display:block}.tray canvas{width:100%;height:100%;display:block}.fresh.tray{animation:rise .5s var(--ease)}
+.board.tray{display:block}.tray canvas{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);display:block;pointer-events:none}.fresh.tray{animation:rise .5s var(--ease)}
 .tb{position:absolute;pointer-events:none;opacity:0}
 
 /* Autitos */
@@ -191,8 +191,9 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .car svg{position:absolute;left:0;top:0;width:100%;height:100%;transition:filter .2s}
 .car.v svg{width:calc(100%*var(--l));height:calc(100%/var(--l));transform-origin:0 0;transform:translateX(calc(100%/var(--l))) rotate(90deg)}
 .car.grab{transition:none;z-index:3}.car.grab svg{filter:drop-shadow(0 3px 5px rgb(12 35 38/.35))}
-.hc .car svg rect{stroke:light-dark(#0c2326,#0a1f22);stroke-width:5}
-.car.sel::after,.car:focus-visible::after{content:"";position:absolute;inset:3px;border-radius:8px;box-shadow:0 0 0 3px var(--ink)}.car:focus-visible{outline:0;z-index:4}
+.car svg{overflow:visible}.car .fr,.car .fr2{fill:none;stroke:var(--ink);visibility:hidden}.car:is(.sel,:focus-visible) .fr{visibility:visible}
+.hc .car svg .b{stroke:light-dark(#0c2326,#0a1f22);stroke-width:15;paint-order:stroke}.hc .car:is(.sel,:focus-visible) .fr{visibility:hidden}.hc .car:is(.sel,:focus-visible) .fr2{visibility:visible}
+.car:focus-visible{outline:0;z-index:4}
 .car.bye{transform:translateX(260%);opacity:0;transition:transform .6s cubic-bezier(.6,0,.9,.5),opacity .12s .48s;z-index:4}
 .car.nope svg{animation:nope .3s}@keyframes nope{30%{translate:-3px 0}70%{translate:3px 0}}
 .fresh .car{animation:pop .45s var(--spring) backwards;animation-delay:.12s}
