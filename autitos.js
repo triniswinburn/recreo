@@ -62,7 +62,7 @@ const carArt = (l, me) => {
   const W = l * 100, dk = 'rgb(12 35 38/.72)', bright = '<path d="M' + (W - 15) + ' 23v14M' + (W - 15) + ' 63v14" stroke="#fff" stroke-width="6" stroke-linecap="round"/>';
   const body = l > 2 ? `<rect class="b" x="8" y="12" width="${W - 92}" height="76" rx="9" fill="var(--q)"/><path d="M${W / 6 + 8} 24v52M${W / 3 + 8} 24v52" stroke="${dk}" stroke-width="4" opacity=".35"/><rect class="b" x="${W - 80}" y="15" width="71" height="70" rx="15" fill="var(--q)"/><path d="M${W - 50} 25h14q8 25 0 50h-14q5-25 0-50z" fill="${dk}"/>`
     : `<rect class="b" x="9" y="14" width="${W - 18}" height="72" rx="20" fill="var(--q)"/>${me ? `<path d="M10 42h${W - 20}M10 58h${W - 20}" stroke="#fff" stroke-width="7"/>` : ''}<path d="M${W - 76} 25h16q9 25 0 50h-16q6-25 0-50z" fill="${dk}"/><path d="M52 27h-13q-7 23 0 46h13q-5-23 0-46z" fill="${dk}"/><path d="M62 21h${W - 146}M62 79h${W - 146}" stroke="${dk}" stroke-width="7" stroke-linecap="round"/>`;
-  // Contorno de foco pegado al auto: fr normal, fr2 con Más contraste (por fuera del borde oscuro)
+  // Contorno de foco pegado al auto, como en Bandejas
   const [bx, by, bw, bh, br] = l > 2 ? [8, 12, W - 17, 76, 12] : [9, 14, W - 18, 72, 20], ring = (c, e, w) => `<rect class="${c}" x="${bx - e}" y="${by - e}" width="${bw + 2 * e}" height="${bh + 2 * e}" rx="${br + e}" stroke-width="${w}"/>`;
-  return `<svg viewBox="0 0 ${W} 100" aria-hidden="true">${ring('fr', 3.25, 6.5)}${ring('fr2', 15, 5)}${body}${bright}</svg>`;
+  return `<svg viewBox="0 0 ${W} 100" aria-hidden="true">${ring('fr', 3.25, 6.5)}${body}${bright}</svg>`;
 };
