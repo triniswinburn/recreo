@@ -105,9 +105,9 @@ Object.assign(GAMES, { bandejas: {
     line.setAttribute('d', bend()); const len = line.getTotalLength(), way = new Path2D(bend()), spot = E.range(Math.ceil(len / s * 12)).map(i => { const q = line.getPointAtLength(i * s / 12); return [q.x, q.y]; });
     const wells = p.pc.map(t => t.c.flatMap(([a, c]) => [[a + .28, c + .28], [a + .72, c + .28], [a + .28, c + .72], [a + .72, c + .72]]).sort((m, n) => m[1] - n[1] || m[0] - n[0]));
     let pos = [], road = [], show = [], out = 0, slide = 0, fly = [], gone = [], raf = 0, last = 0, busy = false, sel = -1, held = -1, foc = -1, dead = false, ink, g = null;
-    const btn = p.pc.map((t, i) => { const e = $h('button', 'tb'); e.type = 'button'; e.tabIndex = -1; e.onclick = ev => { if (!ev.detail) tap(i); }; e.onfocus = () => { foc = e.matches(':focus-visible') ? i : -1; btn.forEach(z => { z.tabIndex = z === e ? 0 : -1; }); wake2(); }; e.onblur = () => { foc = -1; wake2(); }; b.append(e); return e; });
+    const btn = p.pc.map((t, i) => { const e = $h('button', 'tb'); e.type = 'button'; e.tabIndex = -1; e.onclick = ev => { if (!ev.detail) tap(i, true); }; e.onfocus = () => { foc = e.matches(':focus-visible') ? i : -1; btn.forEach(z => { z.tabIndex = z === e ? 0 : -1; }); wake2(); }; e.onblur = () => { foc = -1; wake2(); }; b.append(e); return e; });
     const xy = a => [a % W, (a / W) | 0];
-    function tint() { const k = isDark(); ink = { bg: k ? '#143338' : '#edf2f0', dot: k ? '#24525a' : '#d3dedb', belt: k ? '#1d444a' : '#dde6e3', ink: k ? '#e9f5f1' : '#0c2326', soft: k ? '#9dbab8' : '#4d6467' }; }
+    function tint() { const k = isDark(); ink = { bg: k ? '#143338' : '#edf2f0', dot: k ? '#24525a' : '#d3dedb', belt: k ? '#1d444a' : '#dde6e3', ink: k ? '#e9f5f1' : '#0c2326', soft: k ? '#9dbab8' : '#4d6467', edge: k ? '#0a1f22' : '#0c2326', hc: document.documentElement.classList.contains('hc') }; }
     function reset() { const v = V(); pos = v.at.map(a => a < 0 ? null : xy(a)); road = v.at.map(() => []); show = v.f.slice(); out = slide = v.n; fly = []; gone = []; busy = false; sel = held = -1; g = null; tint(); label(); wake2(); }
     function label() {
       const v = V(), f = BJ.front(p, v.n); let first = -1; btn.forEach((e, i) => { const a = v.at[i]; e.hidden = a < 0; if (a < 0) return; if (first < 0 || e.tabIndex === 0) first = i; const [X, Y0] = xy(a), xs = p.pc[i].c.map(c => c[0]), lo = Math.min(...xs); e.style.left = (X + lo) / W * 100 + '%'; e.style.top = (Y0 + T) / (H + T) * 100 + '%'; e.style.width = (Math.max(...xs) - lo + 1) / W * 100 + '%'; e.style.height = (Math.max(...p.pc[i].c.map(c => c[1])) + 1) / (H + T) * 100 + '%';
@@ -131,10 +131,10 @@ Object.assign(GAMES, { bandejas: {
       drop();
     }
     function sink() { const v = V(), f = BJ.front(p, v.n); if (f && BJ.stuck(p, v)) ctx.say(`No queda camino para los ${many(f.k)}. Deshaz algunas jugadas.`); }
-    function tap(i) {
+    function tap(i, kb) {
       if (ctx.locked() || busy) return; const v = V(), f = BJ.front(p, v.n), t = BJ.over(p, i, v.at[i]) ? -1 : BJ.door(p, v.at, i);
       if (f && p.pc[i].k === f.k && t >= 0) return go(i, t);
-      if (BJ.reach(p, v.at, i).size > 1) { sel = sel === i ? -1 : i; snd(3, .05); label(); wake2(); if (sel >= 0) ctx.say(p.pc[i].k === f.k ? 'No tiene camino a la entrada. Toca un espacio libre para correrla.' : 'Toca un espacio libre para correrla.'); return; }
+      if (BJ.reach(p, v.at, i).size > 1) { sel = sel === i ? -1 : i; snd(3, .05); label(); wake2(); if (sel >= 0) { const how = kb ? 'Córrela con Mayús y las flechas.' : 'Toca un espacio libre para correrla.'; ctx.say(p.pc[i].k === f.k ? 'No tiene camino a la entrada. ' + how : how); } return; }
       snd(-3, .05); shake = { i, t: 0 }; ctx.say('Esa bandeja está encerrada.'); wake2();
     }
     let shake = null;
@@ -153,8 +153,9 @@ Object.assign(GAMES, { bandejas: {
     function slab(i, X, Y0, m, R) { const c = p.pc[i].c, has = (a, d) => c.some(q => q[0] === a && q[1] === d); x.beginPath(); for (const [a, d] of c) { x.roundRect(X + a + m, Y0 + d + m, 1 - 2 * m, 1 - 2 * m, R); if (has(a + 1, d)) x.rect(X + a + .5, Y0 + d + m, 1, 1 - 2 * m); if (has(a, d + 1)) x.rect(X + a + m, Y0 + d + .5, 1 - 2 * m, 1); if (has(a + 1, d) && has(a, d + 1) && has(a + 1, d + 1)) x.rect(X + a + .5, Y0 + d + .5, 1, 1); } x.fill(); }
     function cup(k, a, c, r) { x.fillStyle = '#0c2326'; x.globalAlpha = .16; x.beginPath(); x.arc(a, c + r * .16, r * 1.02, 0, 7); x.fill(); x.globalAlpha = 1; x.fillStyle = '#fff'; x.beginPath(); x.arc(a, c, r, 0, 7); x.fill(); x.fillStyle = hue(k); x.beginPath(); x.arc(a, c, r * .8, 0, 7); x.fill(); x.fillStyle = 'rgb(12 35 38/.78)'; mark(x, p.ink[k], a, c, r * .42); }
     function plate(i, X, Y0) {
-      const k = p.pc[i].k; if (i === held) { x.globalAlpha = .22; x.fillStyle = '#0c2326'; slab(i, X, Y0 + .09, .03, .15); x.globalAlpha = 1; } if (i === sel || i === foc) { x.fillStyle = ink.ink; slab(i, X, Y0, -.02, .16); }
-      x.fillStyle = hue(k); slab(i, X, Y0, .045, .12); wells[i].forEach(([a, c], j) => { if (j < show[i]) return cup(k, X + a, Y0 + c, .185); x.fillStyle = 'rgb(12 35 38/.24)'; x.beginPath(); x.arc(X + a, Y0 + c, .165, 0, 7); x.fill(); }); x.fillStyle = 'rgb(12 35 38/.8)'; for (const [a, c] of p.pc[i].c) mark(x, p.ink[k], X + a + .5, Y0 + c + .5, .1);
+      const k = p.pc[i].k; if (i === held) { x.globalAlpha = .22; x.fillStyle = '#0c2326'; slab(i, X, Y0 + .09, .03, .15); x.globalAlpha = 1; } if (i === sel || i === foc) { x.fillStyle = ink.ink; slab(i, X, Y0, ink.hc ? -.1 : -.02, .16); if (ink.hc) { x.fillStyle = ink.bg; slab(i, X, Y0, -.05, .15); } }
+      // Más contraste: borde oscuro alrededor de cada bandeja
+      if (ink.hc) { x.fillStyle = ink.edge; slab(i, X, Y0, 0, .14); } x.fillStyle = hue(k); slab(i, X, Y0, ink.hc ? .075 : .045, .12); wells[i].forEach(([a, c], j) => { if (j < show[i]) return cup(k, X + a, Y0 + c, .185); x.fillStyle = 'rgb(12 35 38/.24)'; x.beginPath(); x.arc(X + a, Y0 + c, .165, 0, 7); x.fill(); }); x.fillStyle = 'rgb(12 35 38/.8)'; for (const [a, c] of p.pc[i].c) mark(x, p.ink[k], X + a + .5, Y0 + c + .5, .1);
     }
     function paint() {
       const R = devicePixelRatio || 1, cw = Math.round(b.clientWidth * R), ch = Math.round(b.clientHeight * R); if (!cw) return; if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } const z = cw / W; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); x.setTransform(z, 0, 0, z, 0, 0);

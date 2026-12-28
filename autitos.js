@@ -32,10 +32,12 @@ Object.assign(GAMES, { autitos: {
     E.range(36).forEach(i => b.append($h('i', 'lot'))); b.append($h('span', 'exit'));
     const name = i => i ? `${p.a[i].l > 2 ? 'Camión' : 'Auto'} ${INKS[TINT[p.a[i].q]][1]}` : 'Auto rojo';
     const els = p.a.map((a, i) => {
-      const e = $h('button', 'car' + (a.v ? ' v' : '') + (i ? '' : ' me') + (a.l > 2 ? ' big' : '')); e.type = 'button'; e.tabIndex = 0; e.style.cssText = `--q:${i ? INKS[TINT[a.q]][0] : '#ff4b45'};--l:${a.l};--f:${a.f}`; e.innerHTML = carArt(a.l, !i); e.onclick = ev => { if (!ev.detail) pick(i); }; b.append(e); return e;
+      const e = $h('button', 'car' + (a.v ? ' v' : '') + (i ? '' : ' me') + (a.l > 2 ? ' big' : '')); e.type = 'button'; e.tabIndex = 0; e.style.cssText = `--q:${i ? INKS[TINT[a.q]][0] : '#ff4b45'};--l:${a.l};--f:${a.f}`; e.innerHTML = carArt(a.l, !i); e.onclick = ev => { if (!ev.detail) tip(i); }; b.append(e); return e;
     });
     function draw() { const v = V(); els.forEach((e, i) => { const a = p.a[i]; e.style.setProperty('--p', v.c[i]); e.classList.toggle('sel', i === sel); const [lo, hi] = me.span(p, v.c, i), x = v.c[i] - lo, y = hi - v.c[i], [A, B] = a.v ? ['arriba', 'abajo'] : ['la izquierda', 'la derecha']; e.setAttribute('aria-label', `${name(i)}, ${a.v ? `columna ${a.f + 1}, filas ${v.c[i] + 1} a ${v.c[i] + a.l}` : `fila ${a.f + 1}, columnas ${v.c[i] + 1} a ${v.c[i] + a.l}`}. ${x || y ? 'Puede ir ' + [x && `${x} hacia ${A}`, y && `${y} hacia ${B}`].filter(Boolean).join(' o ') : 'Sin espacio'}`); }); ctx.say(`${v.n} ${v.n === 1 ? 'movimiento' : 'movimientos'}, se puede en ${p.best}`, true); }
-    function pick(i) { if (ctx.locked() || out) return; const [lo, hi] = me.span(p, V().c, i); if (lo === hi) { snd(-3, .05); replay(els[i], 'nope'); return; } sel = sel === i ? -1 : i; snd(3, .05); draw(); if (sel >= 0) ctx.say('Toca la casilla libre adonde va.'); }
+    function pick(i) { if (ctx.locked() || out) return; const [lo, hi] = me.span(p, V().c, i); if (lo === hi) { snd(-3, .05); replay(els[i], 'nope'); return ctx.say(`${name(i)} no tiene espacio para moverse.`); } sel = sel === i ? -1 : i; snd(3, .05); draw(); if (sel >= 0) ctx.say('Toca la casilla libre adonde va.'); }
+    // Con teclado, Enter explica cómo moverlo en vez de pedir una casilla
+    function tip(i) { if (ctx.locked() || out) return; const [lo, hi] = me.span(p, V().c, i); if (lo === hi) { snd(-3, .05); replay(els[i], 'nope'); return ctx.say(`${name(i)} no tiene espacio para moverse.`); } ctx.say(p.a[i].v ? 'Muévelo con las flechas arriba y abajo.' : 'Muévelo con las flechas izquierda y derecha.'); }
     function go(i, t) {
       const v = V(); els[i].classList.remove('grab'); if (t === v.c[i]) { els[i].style.setProperty('--p', t); return; }
       ctx.push(); if (v.l !== i) v.n++; v.l = i; v.c[i] = t; sel = -1; snd(2 + t, .07); draw(); ctx.save();
@@ -52,7 +54,7 @@ Object.assign(GAMES, { autitos: {
     b.addEventListener('pointerup', up(true)); b.addEventListener('pointercancel', up(false));
     draw(); setTimeout(() => b.classList.remove('fresh'), 1200);
     return { draw() { sel = -1; draw(); }, destroy() {}, hint() { if (out) return; const m = me.solve(p, V().c); if (!m) return; const [i, t] = m, d = t - V().c[i], n = Math.abs(d); go(i, t); ctx.say(`${name(i)}: ${n} ${n === 1 ? 'casilla' : 'casillas'} hacia ${p.a[i].v ? d < 0 ? 'arriba' : 'abajo' : d < 0 ? 'la izquierda' : 'la derecha'}.`); },
-      key(e) { const i = els.indexOf(document.activeElement); if (e.key === 'Escape' && sel >= 0) { sel = -1; draw(); return true; } const w = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key]; if (!w || i < 0 || out) return false; const c = V().c[i], [lo, hi] = me.span(p, V().c, i), t = c + w[1]; if (w[0] !== p.a[i].v || t < lo || t > hi) { snd(-3, .04); replay(els[i], 'nope'); } else go(i, t); return true; } };
+      key(e) { const i = els.indexOf(document.activeElement); if (e.key === 'Escape' && sel >= 0) { sel = -1; draw(); return true; } const w = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key]; if (!w || i < 0 || out) return false; const c = V().c[i], [lo, hi] = me.span(p, V().c, i), t = c + w[1]; if (w[0] !== p.a[i].v || t < lo || t > hi) { snd(-3, .04); replay(els[i], 'nope'); ctx.say(w[0] !== p.a[i].v ? (p.a[i].v ? 'Este solo va hacia arriba o abajo.' : 'Este solo va hacia la izquierda o la derecha.') : 'No hay espacio hacia allá.'); } else go(i, t); return true; } };
   }
 } });
 // Vista desde arriba, mirando a la derecha. El rojo lleva dos franjas blancas para no depender del color

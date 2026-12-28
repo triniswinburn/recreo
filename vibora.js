@@ -14,12 +14,12 @@ Object.assign(GAMES, { vibora: {
   init: p => { const v = { s: [110, 109, 108], d: 1, n: 0, sc: 0, k: 0, f: -1, b: null }; GAMES.vibora.feed(v, p); return v; },
   feed(v, p) { const r = E.rng(p.seed + ':' + v.k++), free = E.range(225).filter(i => !v.s.includes(i) && !p.rocks.includes(i) && i !== v.b?.i); return v.f = free.length ? free[E.ri(r, free.length)] : -1; },
   mount(ctx) {
-    const { p, d } = ctx, me = GAMES.vibora, N = 15, b = ctx.board, V = () => ctx.v, WAY = [[0, -1], [1, 0], [0, 1], [-1, 0]], NAMES = ['arriba', 'derecha', 'abajo', 'izquierda'];
+    const { p, d } = ctx, me = GAMES.vibora, N = 15, b = ctx.board, V = () => ctx.v, WAY = [[0, -1], [1, 0], [0, 1], [-1, 0]], NAMES = ['arriba', 'la derecha', 'abajo', 'la izquierda'];
     b.className = 'board fresh blo vib drag' + (p.open ? '' : ' wall'); b.style.setProperty('--w', N); b.style.setProperty('--h', N); b.tabIndex = 0; b.setAttribute('role', 'img');
     const cv = $h('canvas'), x = cv.getContext('2d'); b.append(cv);
     const strip = $h('div', 'strip'), A = $h('div'), B = $h('div'), na = $h('strong'), nb = $h('strong'); A.append(na, p.goal ? ' comidas' : ' puntos'); B.append('Largo ', nb); strip.append(A, B);
     const ks = $h('div', 'keys four'); [3, 0, 2, 1].forEach(i => { const k = $h('button'); k.type = 'button'; k.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIDES[i][2]}</svg>`; k.setAttribute('aria-label', 'Ir ' + toward(i)); k.onpointerdown = e => { e.preventDefault(); turn(i); }; k.onclick = e => { if (!e.detail) turn(i); }; ks.append(k); }); ctx.controls.append(strip, ks);
-    let raf = 0, last = performance.now(), acc = 0, idle = true, turns = [], old = -1, over = false, grace = false, pop = 0, hurt = 0, dead = false;
+    let raf = 0, last = performance.now(), acc = 0, idle = true, turns = [], old = -1, over = false, held = false, grace = false, pop = 0, hurt = 0, dead = false;
     const pace = () => p.goal ? me.speed[d] : Math.max(88, me.speed[4] * Math.pow(.95, (V().n / 4) | 0));
     const ask = t => ctx.say(t || (V().n ? 'Elige una dirección para seguir.' : 'Desliza o usa las flechas para partir.'), true);
     function side() { const v = V(); na.textContent = p.goal ? `${Math.min(v.n, p.goal)}/${p.goal}` : v.sc; nb.textContent = v.s.length; b.setAttribute('aria-label', `Víbora de largo ${v.s.length}, va hacia ${NAMES[v.d]}. Comida en fila ${((v.f / N) | 0) + 1}, columna ${v.f % N + 1}`); }
@@ -59,7 +59,7 @@ Object.assign(GAMES, { vibora: {
     }
     function loop(t) {
       raf = requestAnimationFrame(loop); const dt = Math.min(60, t - last); last = t; if (pop > 0) pop = Math.max(0, pop - dt / 220);
-      if (!over) { if (ctx.locked()) { if (!idle) { idle = true; turns = []; ctx.say(''); ask(); } } else if (!idle) { acc += dt; const z = pace(); while (acc >= z && !over && !idle) { acc -= z; step(); } } }
+      if (!over) { if (ctx.locked()) { if (!idle) { idle = true; turns = []; } if (!held) { held = true; if (typeof P !== 'undefined' && P?.paused) ctx.say('En pausa. Toca Pausa o la tecla P para seguir.', true); } } else if (held) { held = false; ask(); } else if (!idle) { acc += dt; const z = pace(); while (acc >= z && !over && !idle) { acc -= z; step(); } } }
       draw(over || idle || grace || calm() ? 1 : Math.min(1, acc / pace()));
     }
     side(); ask(); raf = requestAnimationFrame(loop);
