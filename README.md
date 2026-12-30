@@ -1,6 +1,6 @@
 # Recreo
 
-Veintiséis juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Rebote, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
+Veintisiete juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Rebote, Grúa, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -28,6 +28,7 @@ El progreso se guarda solo en el navegador de cada persona.
 | `comunes.js` | Palabras frecuentes que la IA puede encontrar |
 | `vibora.js` | Víbora |
 | `autitos.js` | Autitos y sus tableros verificados |
+| `grua.js` | Grúa |
 | `rebote.js` | Rebote y su dibujo 3D |
 | `bandejas.js` | Bandejas: generador, buscador de salidas y juego |
 | `ia.js` | Reglas y rival de los juegos contra la IA, sin conexión |
@@ -57,6 +58,7 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Autitos | Rush Hour, de Nob Yoshigahara |
 | Bandejas | Coffee Mania |
 | Rebote | Helix Jump, de Voodoo |
+| Grúa | Tower Bloxx, de Digital Chocolate |
 | Palabra | Wordle, de Josh Wardle |
 | Nonograma | Nonogramas japoneses |
 | Cuatro en línea | Connect 4, de Howard Wexler |
