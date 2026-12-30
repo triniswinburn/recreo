@@ -32,10 +32,12 @@ Object.assign(GAMES, { autitos: {
     E.range(36).forEach(i => b.append($h('i', 'lot'))); b.append($h('span', 'exit'));
     const name = i => i ? `${p.a[i].l > 2 ? 'Camión' : 'Auto'} ${INKS[TINT[p.a[i].q]][1]}` : 'Auto rojo';
     const els = p.a.map((a, i) => {
-      const e = $h('button', 'car' + (a.v ? ' v' : '') + (i ? '' : ' me') + (a.l > 2 ? ' big' : '')); e.type = 'button'; e.tabIndex = 0; e.style.cssText = `--q:${i ? INKS[TINT[a.q]][0] : '#ff4b45'};--l:${a.l};--f:${a.f}`; e.innerHTML = carArt(a.l, !i); e.onclick = ev => { if (!ev.detail) pick(i); }; b.append(e); return e;
+      const e = $h('button', 'car' + (a.v ? ' v' : '') + (i ? '' : ' me') + (a.l > 2 ? ' big' : '')); e.type = 'button'; e.tabIndex = 0; e.style.cssText = `--q:${i ? INKS[TINT[a.q]][0] : '#ff4b45'};--l:${a.l};--f:${a.f}`; e.innerHTML = carArt(a.l, !i); e.onclick = ev => { if (!ev.detail) tip(i); }; b.append(e); return e;
     });
     function draw() { const v = V(); els.forEach((e, i) => { const a = p.a[i]; e.style.setProperty('--p', v.c[i]); e.classList.toggle('sel', i === sel); const [lo, hi] = me.span(p, v.c, i), x = v.c[i] - lo, y = hi - v.c[i], [A, B] = a.v ? ['arriba', 'abajo'] : ['la izquierda', 'la derecha']; e.setAttribute('aria-label', `${name(i)}, ${a.v ? `columna ${a.f + 1}, filas ${v.c[i] + 1} a ${v.c[i] + a.l}` : `fila ${a.f + 1}, columnas ${v.c[i] + 1} a ${v.c[i] + a.l}`}. ${x || y ? 'Puede ir ' + [x && `${x} hacia ${A}`, y && `${y} hacia ${B}`].filter(Boolean).join(' o ') : 'Sin espacio'}`); }); ctx.say(`${v.n} ${v.n === 1 ? 'movimiento' : 'movimientos'}, se puede en ${p.best}`, true); }
-    function pick(i) { if (ctx.locked() || out) return; const [lo, hi] = me.span(p, V().c, i); if (lo === hi) { snd(-3, .05); replay(els[i], 'nope'); return; } sel = sel === i ? -1 : i; snd(3, .05); draw(); if (sel >= 0) ctx.say('Toca la casilla libre adonde va.'); }
+    function pick(i) { if (ctx.locked() || out) return; const [lo, hi] = me.span(p, V().c, i); if (lo === hi) { snd(-3, .05); replay(els[i], 'nope'); return ctx.say(`${name(i)} no tiene espacio para moverse.`); } sel = sel === i ? -1 : i; snd(3, .05); draw(); if (sel >= 0) ctx.say('Toca la casilla libre adonde va.'); }
+    // Con teclado, Enter explica cómo moverlo en vez de pedir una casilla
+    function tip(i) { if (ctx.locked() || out) return; const [lo, hi] = me.span(p, V().c, i); if (lo === hi) { snd(-3, .05); replay(els[i], 'nope'); return ctx.say(`${name(i)} no tiene espacio para moverse.`); } ctx.say(p.a[i].v ? 'Muévelo con las flechas arriba y abajo.' : 'Muévelo con las flechas izquierda y derecha.'); }
     function go(i, t) {
       const v = V(); els[i].classList.remove('grab'); if (t === v.c[i]) { els[i].style.setProperty('--p', t); return; }
       ctx.push(); if (v.l !== i) v.n++; v.l = i; v.c[i] = t; sel = -1; snd(2 + t, .07); draw(); ctx.save();
@@ -52,13 +54,15 @@ Object.assign(GAMES, { autitos: {
     b.addEventListener('pointerup', up(true)); b.addEventListener('pointercancel', up(false));
     draw(); setTimeout(() => b.classList.remove('fresh'), 1200);
     return { draw() { sel = -1; draw(); }, destroy() {}, hint() { if (out) return; const m = me.solve(p, V().c); if (!m) return; const [i, t] = m, d = t - V().c[i], n = Math.abs(d); go(i, t); ctx.say(`${name(i)}: ${n} ${n === 1 ? 'casilla' : 'casillas'} hacia ${p.a[i].v ? d < 0 ? 'arriba' : 'abajo' : d < 0 ? 'la izquierda' : 'la derecha'}.`); },
-      key(e) { const i = els.indexOf(document.activeElement); if (e.key === 'Escape' && sel >= 0) { sel = -1; draw(); return true; } const w = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key]; if (!w || i < 0 || out) return false; const c = V().c[i], [lo, hi] = me.span(p, V().c, i), t = c + w[1]; if (w[0] !== p.a[i].v || t < lo || t > hi) { snd(-3, .04); replay(els[i], 'nope'); } else go(i, t); return true; } };
+      key(e) { const i = els.indexOf(document.activeElement); if (e.key === 'Escape' && sel >= 0) { sel = -1; draw(); return true; } const w = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, -1], ArrowDown: [1, 1] }[e.key]; if (!w || i < 0 || out) return false; const c = V().c[i], [lo, hi] = me.span(p, V().c, i), t = c + w[1]; if (w[0] !== p.a[i].v || t < lo || t > hi) { snd(-3, .04); replay(els[i], 'nope'); ctx.say(w[0] !== p.a[i].v ? (p.a[i].v ? 'Este solo va hacia arriba o abajo.' : 'Este solo va hacia la izquierda o la derecha.') : 'No hay espacio hacia allá.'); } else go(i, t); return true; } };
   }
 } });
 // Vista desde arriba, mirando a la derecha. El rojo lleva dos franjas blancas para no depender del color
 const carArt = (l, me) => {
   const W = l * 100, dk = 'rgb(12 35 38/.72)', bright = '<path d="M' + (W - 15) + ' 23v14M' + (W - 15) + ' 63v14" stroke="#fff" stroke-width="6" stroke-linecap="round"/>';
-  const body = l > 2 ? `<rect x="8" y="12" width="${W - 92}" height="76" rx="9" fill="var(--q)"/><path d="M${W / 6 + 8} 24v52M${W / 3 + 8} 24v52" stroke="${dk}" stroke-width="4" opacity=".35"/><rect x="${W - 80}" y="15" width="71" height="70" rx="15" fill="var(--q)"/><path d="M${W - 50} 25h14q8 25 0 50h-14q5-25 0-50z" fill="${dk}"/>`
-    : `<rect x="9" y="14" width="${W - 18}" height="72" rx="20" fill="var(--q)"/>${me ? `<path d="M10 42h${W - 20}M10 58h${W - 20}" stroke="#fff" stroke-width="7"/>` : ''}<path d="M${W - 76} 25h16q9 25 0 50h-16q6-25 0-50z" fill="${dk}"/><path d="M52 27h-13q-7 23 0 46h13q-5-23 0-46z" fill="${dk}"/><path d="M62 21h${W - 146}M62 79h${W - 146}" stroke="${dk}" stroke-width="7" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 ${W} 100" aria-hidden="true">${body}${bright}</svg>`;
+  const body = l > 2 ? `<rect class="b" x="8" y="12" width="${W - 92}" height="76" rx="9" fill="var(--q)"/><path d="M${W / 6 + 8} 24v52M${W / 3 + 8} 24v52" stroke="${dk}" stroke-width="4" opacity=".35"/><rect class="b" x="${W - 80}" y="15" width="71" height="70" rx="15" fill="var(--q)"/><path d="M${W - 50} 25h14q8 25 0 50h-14q5-25 0-50z" fill="${dk}"/>`
+    : `<rect class="b" x="9" y="14" width="${W - 18}" height="72" rx="20" fill="var(--q)"/>${me ? `<path d="M10 42h${W - 20}M10 58h${W - 20}" stroke="#fff" stroke-width="7"/>` : ''}<path d="M${W - 76} 25h16q9 25 0 50h-16q6-25 0-50z" fill="${dk}"/><path d="M52 27h-13q-7 23 0 46h13q-5-23 0-46z" fill="${dk}"/><path d="M62 21h${W - 146}M62 79h${W - 146}" stroke="${dk}" stroke-width="7" stroke-linecap="round"/>`;
+  // Contorno de foco pegado al auto: fr normal, fr2 con Más contraste (por fuera del borde oscuro)
+  const [bx, by, bw, bh, br] = l > 2 ? [8, 12, W - 17, 76, 12] : [9, 14, W - 18, 72, 20], ring = (c, e, w) => `<rect class="${c}" x="${bx - e}" y="${by - e}" width="${bw + 2 * e}" height="${bh + 2 * e}" rx="${br + e}" stroke-width="${w}"/>`;
+  return `<svg viewBox="0 0 ${W} 100" aria-hidden="true">${ring('fr', 3.25, 6.5)}${ring('fr2', 15, 5)}${body}${bright}</svg>`;
 };

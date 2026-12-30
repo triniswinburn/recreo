@@ -24,7 +24,7 @@ Object.assign(GAMES, { rebote: {
     const ks = $h('div', 'keys two'); let hold = 0, push = 0; [[-1, 3, 'izquierda'], [1, 1, 'derecha']].forEach(([w, i, t]) => { const k = $h('button'); k.type = 'button'; k.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SIDES[i][2]}</svg>`; k.setAttribute('aria-label', `Girar a la ${t}`); k.onpointerdown = e => { e.preventDefault(); try { k.setPointerCapture(e.pointerId); } catch {} press(w); }; k.onpointerup = k.onpointercancel = k.onlostpointercapture = () => { if (hold === w) hold = 0; }; k.oncontextmenu = e => e.preventDefault(); k.onclick = e => { if (!e.detail) turn(w * .3); }; ks.append(k); }); ctx.controls.append(strip, ks);
     const memo = new Map(), ring = i => { if (!memo.has(i)) memo.set(i, me.ring(p, i)); return memo.get(i); };
     const TONE = ['#7fdccb', '#94b8ff', '#c8b0ff', '#a6e59a', '#8fdcf5'][p.tone], BG = '#143338', norm = a => ((a % T) + T) % T;
-    let raf = 0, last = performance.now(), idle = true, over = false, dead = false, y = HOP, vy = 0, eye = 0, combo = 0, bits = [], spots = [], trail = [], squash = 0, pop = null, burst = 0, lost = 0;
+    let raf = 0, last = performance.now(), idle = true, held = false, over = false, dead = false, y = HOP, vy = 0, eye = 0, combo = 0, bits = [], spots = [], trail = [], squash = 0, pop = null, burst = 0, lost = 0;
     const G = 8 * HOP / me.beat[d] ** 2, face = i => V().r + ring(i).spin * V().t, floor = i => -i * STEP;
     y = floor(V().i) + HOP; eye = floor(V().i);
     const ask = () => ctx.say('Desliza o usa las flechas para girar.', true);
@@ -65,7 +65,7 @@ Object.assign(GAMES, { rebote: {
       // caras de los cortes, después el canto y al final la superficie
       if (!q.goal) for (const s of q.s) for (const [a, m] of [[s.a + f, -1], [s.a + s.w + f, 1]]) { const nx = Math.cos(a) * m, nz = -Math.sin(a) * m, X = 1.8 * Math.sin(a), Z = 1.8 * Math.cos(a); if (-X * nx + (CD - Z) * nz <= 0) continue; path([pol(RI, a, Y), pol(RO, a, Y), pol(RO, a, Y - THICK), pol(RI, a, Y - THICK)]); x.fillStyle = dim(low(s.k), Math.min(.9, fade + .12)); x.fill(); }
       for (const s of q.s) { const a0 = norm(s.a + f); for (const k of [-1, 0, 1]) { const u = Math.max(a0, k * T - vis), e = Math.min(a0 + s.w, k * T + vis); if (e - u < .001) continue; path([...arc(RO, u, e - u, Y), ...arc(RO, u, e - u, Y - THICK).reverse()]); x.fillStyle = dim(low(s.k), fade); x.fill(); } }
-      for (const s of q.s) { slab(s.a + f, s.w, Y); x.fillStyle = dim(top(s.k), fade); x.fill(); if (s.k) stripes(s.a + f, s.w, Y, fade); }
+      for (const s of q.s) { slab(s.a + f, s.w, Y); x.fillStyle = dim(top(s.k), fade); x.fill(); if (root.classList.contains('hc')) { x.lineWidth = Math.max(2, W * .006); x.strokeStyle = mix('#ffffff', BG, fade); x.stroke(); } if (s.k) stripes(s.a + f, s.w, Y, fade); }
       if (q.goal) { x.strokeStyle = mix('#0c2326', BG, fade); for (let k = 0; k < 10; k++) { const c = k * T / 10 + f, m = pol(1.5, c, Y), e = pol(2.2, c, Y); x.lineWidth = m[2] * .09; x.lineCap = 'round'; x.beginPath(); x.moveTo(m[0], m[1]); x.lineTo(e[0], e[1]); x.stroke(); } x.lineCap = 'butt'; }
       for (const s of spots) if (s.i === i) { const c = s.a + f, X = BP * Math.sin(c), Z = BP * Math.cos(c), z = []; for (let k = 0; k < 18; k++) { const r = (k % 2 ? .3 : .44) + .1 * Math.sin(k * 2.7 + s.s); z.push(pr(X + Math.cos(k * T / 18) * r, Y, Z + Math.sin(k * T / 18) * r)); } path(z); x.fillStyle = mix('#ffd23f', BG, fade); x.fill(); }
       if (i === V().i && !over) { const h = Math.max(0, Math.min(1, (y - Y) / HOP)), z = []; if (under(i) >= 0) { for (let k = 0; k < 16; k++) z.push(pr(Math.cos(k * T / 16) * BR * (1.1 - h * .35), Y, BP + Math.sin(k * T / 16) * BR * (1.1 - h * .35))); path(z); x.fillStyle = `rgb(12 35 38/${.34 - h * .16})`; x.fill(); } }
@@ -89,7 +89,7 @@ Object.assign(GAMES, { rebote: {
     }
     function loop(t) {
       raf = requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t;
-      if (ctx.locked() && !over) { hold = 0; g = null; if (!idle) { idle = true; ctx.say(''); ask(); } }
+      if (ctx.locked() && !over) { hold = 0; g = null; idle = true; if (!held) { held = true; if (typeof P !== 'undefined' && P?.paused) ctx.say('En pausa. Toca Pausa o la tecla P para seguir.', true); } } else if (held && !over) { held = false; ask(); }
       if (!over && !idle) for (let k = 0; k < 3 && !over; k++) tick(dt / 3);
       const goal = floor(V().i); eye += (goal - eye) * (1 - Math.exp(-dt * 9)); squash = Math.max(0, squash - dt * 6); burst = Math.max(0, burst - dt * 3); if (!idle) { trail.push(y); if (trail.length > 9) trail.shift(); }
       bits = bits.filter(q => (q.t += dt) < .55); if (pop && (pop.t += dt) > 1) pop = null; paint();
