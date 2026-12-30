@@ -213,7 +213,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .board.dos{width:min(100cqw,100cqh,520px);font-size:calc(min(100cqw,100cqh,520px)*.095);border-radius:8px}
 .dos .c{margin:4px;border-radius:7%}.dos .tk{transition:transform .11s ease-out}.dos .tk div{background:var(--ink);letter-spacing:-.02em;border-radius:7%}
 .dos .tk.pp{z-index:3}.dos .tk.pp div{animation:pp .26s var(--ease)}.dos .tk.new div{animation:pop .24s var(--ease)}.dos.nudge{animation:nudge .18s}@keyframes nudge{50%{transform:scale(.985)}}
-.keys.four{grid-template-columns:repeat(4,1fr)}.keys.four button{height:54px}
+.keys.two{grid-template-columns:1fr 1fr}.keys.two button{height:54px}.keys.four{grid-template-columns:repeat(4,1fr)}.keys.four button{height:54px}
 /* Palabra: el color y la forma dicen lo mismo */
 .pal .c{margin:2.5px;border-radius:7%;font-weight:800;font-size:1.05em}.pal .c span{display:grid;place-items:center;width:100%;height:100%;border-radius:7%}
 .pal:focus-visible{outline:0}.pal .c.now{cursor:pointer}.pal .c.on{box-shadow:inset 0 0 0 2px var(--soft)}.pal .c.can{cursor:pointer;box-shadow:inset 0 0 0 2px #4fd6a0}.pal .c.tip{color:var(--soft)}.pal .c.cur{box-shadow:inset 0 0 0 3px var(--ink)}.pal .c.pin span{background:#4fd6a0;color:#0c2326}.pal .c.pin::after{content:"";position:absolute;right:7%;top:7%;width:max(8px,16%);height:max(8px,16%);border-radius:50%;background:#0c2326}.pal .c.h2{cursor:pointer}
@@ -225,7 +225,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .pk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;font-size:14px;font-weight:800;line-height:1;flex:none}.slim ul:has(.pk){padding-left:0;list-style:none}.slim ul:has(.pk) li{margin-bottom:8px}.slim li:has(.pk){display:flex;align-items:center;gap:10px;min-height:26px}.pk.h1{border-radius:50%}
 .fin .big.txt{font-size:clamp(50px,14vw,130px);line-height:1.05}
 .hc :is(.abc button,.dos .c,.pal .c){box-shadow:inset 0 0 0 2px var(--ink)}
-@media(max-height:640px){.abc button{height:40px}.keys.four button{height:46px}}
+@media(max-height:640px){.abc button{height:40px}.keys:is(.two,.four) button{height:46px}}
 @media(max-width:374px){.abc div{gap:3px}.abc .wide{font-size:12px}}
 @media(min-width:860px){.abc button{height:46px;font-size:16px}.abc .wide{font-size:13px}.abc div{gap:3px}}
 /* Nonograma */
