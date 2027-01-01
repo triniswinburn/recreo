@@ -3,7 +3,8 @@ const E = Engine;
 const $h = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const HUES = ['#ffb3a0', '#ffe08a', '#a9e8c4', '#a4d8ff', '#d3bfff', '#ffb8dc', '#d5ea7f', '#8fe0dc', '#d9d2c5', '#ffb45c', '#94a4ff', '#ffffff'];
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a1.7 1.7 0 1 1 2.6 1.4L8.500 12 11 6.200a1.900 1.900 0 1 1 2 0L15.500 12l2.900-3.100A1.700 1.700 0 1 1 21 7.500a1.700 1.700 0 0 1-1 1.600L18.400 17H5.600L4 9.100a1.700 1.700 0 0 1-1-1.600zM5.700 18.500h12.600v2H5.700z"/></svg>';
-const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path d="M8 4.500l11 4.500-11 5z" fill="var(--a)"/></svg>';
+const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path d="M8 4.500l11 4.500-11 5z" fill="#ffd23f"/></svg>';
+const MISS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V4" stroke="#0c2326" stroke-width="2.600" stroke-linecap="round"/><path d="M8 4.500l11 4.500-11 5z" fill="#0c2326"/><path d="M3 4l18 17M21 4L3 21" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/></svg>';
 const MINE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19" stroke="#0c2326" stroke-width="2.200" stroke-linecap="round"/><circle cx="12" cy="12" r="6.500" fill="#0c2326"/><circle cx="9.800" cy="9.800" r="1.700" fill="#fff"/></svg>';
 const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const xy = (i, w) => [i % w, (i / w) | 0];
@@ -258,15 +259,17 @@ const GAMES = {
   buscaminas: {
     name: 'Buscaminas', color: '#6fe0b0', desc: 'Despeja el campo. Siempre se puede deducir, nunca adivinar.', kind: 'logica',
     subs: ['8 por 8, 9 minas', '9 por 11, 16 minas', '10 por 14, 25 minas', '11 por 17, 36 minas', , '11 por 18, 43 minas', '11 por 20, 52 minas', '12 por 21, 62 minas'],
-    how: ['Cada número dice cuántas minas tocan esa casilla, contando diagonales.', 'Mantén presionada una casilla para poner bandera, o usa clic derecho.', 'Toca un número con sus banderas listas y abre el resto. Teclado: Enter abre, F pone bandera.'],
+    how: ['Cada número dice cuántas minas tocan esa casilla, contando diagonales.', 'Mantén presionada una casilla para poner bandera, o usa clic derecho.', 'Toca un número con sus banderas listas y abre el resto. Si un número queda con marco rojo, le sobran banderas.', 'Teclado: Enter abre, F pone bandera.'],
     make: (r, d) => { const [w, h, m] = E.minesDim(d); return { w, h, m, seed: E.ri(r, 1e9), mine: null }; },
     init: p => ({ o: Array(p.w * p.h).fill(0), f: Array(p.w * p.h).fill(0) }),
     mount(ctx) {
       const { p, d } = ctx, { w, h, m } = p, N = w * h, near = E.range(N).map(i => E.around(i, w, h, true)); let mode = false, long = false, t, foc = 0;
       const num = i => near[i].reduce((s, j) => s + p.mine[j], 0);
-      const g = grid(ctx, w, h, 'min', { tap: i => { foc = i; if (long) return long = false; mode && !ctx.v.o[i] ? flag(i) : open(i); }, focus: i => foc = i });
+      const g = grid(ctx, w, h, 'min', { tap: i => { foc = i; if (long) return long = false; mode && !ctx.v.o[i] ? flag(i) : open(i); }, focus: i => foc = i, min: matchMedia('(pointer:coarse)').matches ? 32 : 25 });
+      const marks = i => near[i].filter(j => ctx.v.f[j]).length; let down = null;
       const at = e => g.cells.indexOf(e.target.closest('.c'));
-      ctx.board.addEventListener('pointerdown', e => { long = false; if (e.button) return; const i = at(e); if (i < 0) return; t = setTimeout(() => { long = true; flag(i); }, 360); });
+      ctx.board.addEventListener('pointerdown', e => { clearTimeout(t); if (!e.isPrimary) return; long = false; if (e.button) return; const i = at(e); if (i < 0) return; down = [e.clientX, e.clientY]; t = setTimeout(() => { long = true; flag(i); }, 360); });
+      ctx.board.addEventListener('pointermove', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 9) clearTimeout(t); }); // al desplazar o hacer zoom no se pone bandera
       for (const k of ['pointerup', 'pointercancel', 'pointerleave']) ctx.board.addEventListener(k, () => clearTimeout(t));
       ctx.board.addEventListener('contextmenu', e => { clearTimeout(t); const i = at(e); if (i >= 0 && !long) flag(i); });
       const bF = ctx.tool('flag', 'Banderas', () => { mode = !mode; bF.setAttribute('aria-pressed', mode); }); bF.setAttribute('aria-pressed', false);
@@ -279,19 +282,20 @@ const GAMES = {
         else if (v.f[i]) return;
         ctx.push();
         const boom = st.find(j => p.mine[j]);
-        if (boom != null) return bang(boom);
+        if (boom != null) return bang(boom, v.o[i] ? near[i].filter(j => v.f[j] && !p.mine[j]) : []);
         const q = st.map(j => [j, 0]), fresh = [];
         while (q.length) { const [c, k] = q.shift(); if (v.o[c] || v.f[c]) continue; v.o[c] = 1; fresh.push([c, k]); if (!num(c)) near[c].forEach(j => v.o[j] || q.push([j, k + 1])); }
         draw(); fresh.forEach(([c, k]) => { g.cells[c].style.setProperty('--k', k); replay(g.cells[c], 'new'); });
         snd(Math.min(9, 1 + fresh.length / 3 | 0), .1); ctx.save();
         if (v.o.reduce((a, b) => a + b, 0) === N - m) ctx.win(g.cells[i]);
       }
-      function bang(i) {
-        const c = g.cells[i]; c.innerHTML = MINE; c.classList.add('boom'); replay(c, 'shake'); snd(-7, .2);
-        ctx.ask('Había una mina ahí.', [['Seguir', () => { c.classList.remove('boom'); ctx.v.f[i] = 1; ctx.help(); draw(); ctx.save(); }], ['Otro tablero', () => { ctx.fail(); ctx.renew(); }]]);
+      function bang(i, wrong) { // wrong: banderas mal puestas que provocaron la explosión
+        const c = g.cells[i]; c.innerHTML = MINE; c.classList.add('boom'); wrong.forEach(j => { g.cells[j].innerHTML = MISS; g.cells[j].classList.add('miss'); }); replay(c, 'shake'); snd(-7, .2);
+        ctx.ask(wrong.length > 1 ? 'Las banderas con X estaban mal puestas.' : wrong.length ? 'La bandera con X estaba mal puesta.' : 'Había una mina ahí.', [['Seguir', () => { wrong.forEach(j => { ctx.v.f[j] = 0; }); ctx.v.f[i] = 1; ctx.help(); draw(); ctx.save(); }], ['Otro tablero', () => { ctx.fail(); ctx.renew(); }]]);
+        requestAnimationFrame(() => $('#msg').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }));
       }
       function draw() {
-        const v = ctx.v; g.cells.forEach((c, i) => { const n = v.o[i] ? num(i) : 0; c.className = 'c' + (v.o[i] ? ' o n' + n : ''); if (v.o[i]) c.textContent = n || ''; else c.innerHTML = v.f[i] ? FLAG : ''; c.setAttribute('aria-label', `${where(i, w)}: ${v.o[i] ? n || 'despejada' : v.f[i] ? 'bandera' : 'cubierta'}`); });
+        const v = ctx.v; g.cells.forEach((c, i) => { const n = v.o[i] ? num(i) : 0, over = n && marks(i) > n; c.className = 'c' + (v.o[i] ? ' o n' + n : '') + (over ? ' over' : ''); if (v.o[i]) c.textContent = n || ''; else c.innerHTML = v.f[i] ? FLAG : ''; c.setAttribute('aria-label', `${where(i, w)}: ${v.o[i] ? (n || 'despejada') + (over ? ', le sobran banderas' : '') : v.f[i] ? 'bandera' : 'cubierta'}`); });
         ctx.say(`${m - v.f.reduce((a, b) => a + b, 0)} minas por marcar`, true);
       }
       draw();

@@ -121,7 +121,7 @@ footer nav button{min-height:44px;padding:0 14px;border-radius:5px;font-size:16p
 .min .c{background:light-dark(#478f73,#559a90)}.min .c.o{background:var(--cell);animation:none}
 .min .c:not(.o):hover{background:light-dark(#3a7d63,#66ada2)}.min .c.new{animation:openc .35s var(--ease) backwards;animation-delay:calc(var(--k)*28ms)}
 @keyframes openc{from{background:var(--a);transform:scale(.75)}}
-.min .c svg{width:62%}.min .boom{background:var(--bad)!important}
+.min .c svg{width:62%}.min .boom{background:var(--bad)!important}.min .miss{background:light-dark(#e0576b,#d9566c)!important}.min .over{box-shadow:inset 0 0 0 max(2px,.09em) light-dark(#c92f4b,#ff7d92)}
 .n1{color:light-dark(#0b6a8f,#74cdf5)}.n2{color:light-dark(#1d7048,#7fe3ae)}.n3{color:light-dark(#b32c4b,#ff9aae)}.n4{color:light-dark(#6a41b0,#c9b2ff)}.n5{color:light-dark(#93500a,#ffc078)}.n6{color:light-dark(#0d6e70,#6fe0dc)}.n7,.n8{color:var(--ink)}
 
 /* Reinas */
