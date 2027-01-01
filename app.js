@@ -49,7 +49,7 @@ const sync = t => { $('#sync').textContent = t; };
 const connect = () => sync('Guardado en este dispositivo');
 
 /* Superarse: la recomendación sube tras 3 victorias seguidas sin ayuda, baja tras 2 tropiezos */
-const savedOf = g => { const v = S.saved[g]; return v && !v.x && GAMES[g].subs[v.d] && !(g === 'rescate' && !v.p.k) ? v : null; }; // las partidas de Rescate con las reglas anteriores ya no sirven
+const savedOf = g => { const v = S.saved[g]; return v && !v.x && GAMES[g].subs[v.d] && !(g === 'rescate' && !v.p.T) ? v : null; }; // las partidas de Rescate con las reglas anteriores ya no sirven
 function advise(g) {
   const LADDER = [0, 1, 2, 3, 5, 6, 7].filter(d => GAMES[g].subs[d]);
   const last = (i, n) => (S.g[g]?.[LADDER[i]]?.r || []).slice(-n); let i = 0;
