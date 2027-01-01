@@ -425,3 +425,6 @@ function route() {
 addEventListener('popstate', route); addEventListener('hashchange', route);
 $('#bento').classList.add('in'); home(); setTimeout(() => $('#bento').classList.remove('in'), 1200); if (Object.hasOwn(GAMES, location.hash.slice(1).split('-')[0])) route();
 connect();
+// Una pestaña abierta hace rato puede quedarse con una versión vieja: al volver se recarga, y la partida sigue donde estaba
+const VER = new URL(document.currentScript?.src || location.href).searchParams.get('v'); if (VER) $('.fine').append($h('span', '', 'Versión ' + VER));
+let awayAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { awayAt = Date.now(); return; } if (awayAt && Date.now() - awayAt > 9e5) location.reload(); });
