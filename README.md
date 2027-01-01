@@ -1,6 +1,6 @@
 # Recreo
 
-Veintisiete juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Rebote, Grúa, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
+Treinta y un juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Rebote, Grúa, Burbujas, Ladrillos, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Carrera, Batalla naval, Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -28,6 +28,9 @@ El progreso se guarda solo en el navegador de cada persona.
 | `comunes.js` | Palabras frecuentes que la IA puede encontrar |
 | `vibora.js` | Víbora |
 | `autitos.js` | Autitos y sus tableros verificados |
+| `arcade.js` | Burbujas, Ladrillos y base común de los juegos de acción |
+| `carrera.js` | Carrera |
+| `batalla.js` | Batalla naval |
 | `grua.js` | Grúa |
 | `rebote.js` | Rebote y su dibujo 3D |
 | `bandejas.js` | Bandejas: generador, buscador de salidas y juego |
@@ -59,6 +62,10 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Bandejas | Coffee Mania |
 | Rebote | Helix Jump, de Voodoo |
 | Grúa | Tower Bloxx, de Digital Chocolate |
+| Burbujas | Puzzle Bobble, de Taito |
+| Ladrillos | Breakout, de Atari |
+| Carrera | Clásicos de carreras, como OutRun, de Sega |
+| Batalla naval | Juego tradicional, popularizado como Battleship por Milton Bradley |
 | Palabra | Wordle, de Josh Wardle |
 | Nonograma | Nonogramas japoneses |
 | Cuatro en línea | Connect 4, de Howard Wexler |
