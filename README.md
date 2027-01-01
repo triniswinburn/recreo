@@ -38,6 +38,7 @@ El progreso se guarda solo en el navegador de cada persona.
 | `ia.js` | Reglas y rival de los juegos contra la IA, sin conexión |
 | `rivales.js` | Interfaz de los juegos contra la IA |
 | `app.js` | Inicio, niveles, progreso, sonido y transiciones |
+| `instalar.js`, `manifest.webmanifest` | Guardar en mi dispositivo: instalación nativa o pasos según equipo y navegador |
 | `style.css` | Estilos |
 
 ## Créditos
