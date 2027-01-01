@@ -29,8 +29,8 @@ El progreso se guarda solo en el navegador de cada persona.
 | `vibora.js` | Víbora |
 | `autitos.js` | Autitos y sus tableros verificados |
 | `arcade.js` | Burbujas, Ladrillos y base común de los juegos de acción |
-| `rescate.js` | Rescate y su buscador de soluciones |
-| `carrera.js` | Carrera |
+| `rescate.js` | Rescate, sus tableros verificados y su buscador de soluciones |
+| `carrera.js` | Carrera en autos, esquí o agua |
 | `batalla.js` | Batalla naval |
 | `grua.js` | Grúa |
 | `rebote.js` | Rebote y su dibujo 3D |

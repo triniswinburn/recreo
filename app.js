@@ -49,7 +49,7 @@ const sync = t => { $('#sync').textContent = t; };
 const connect = () => sync('Guardado en este dispositivo');
 
 /* Superarse: la recomendación sube tras 3 victorias seguidas sin ayuda, baja tras 2 tropiezos */
-const savedOf = g => { const v = S.saved[g]; return v && !v.x && GAMES[g].subs[v.d] ? v : null; };
+const savedOf = g => { const v = S.saved[g]; return v && !v.x && GAMES[g].subs[v.d] && !(g === 'rescate' && v.p.sol[0]?.length === 2) ? v : null; }; // las partidas de la primera versión de Rescate ya no sirven
 function advise(g) {
   const LADDER = [0, 1, 2, 3, 5, 6, 7].filter(d => GAMES[g].subs[d]);
   const last = (i, n) => (S.g[g]?.[LADDER[i]]?.r || []).slice(-n); let i = 0;
@@ -252,7 +252,7 @@ const STAR = '<svg class="str" viewBox="0 0 24 24" aria-hidden="true"><path d="M
 const favs = () => (S.set.fav || []).filter(g => ORDER.includes(g)), isFav = g => favs().includes(g);
 const BRIEF = {
   rescate: 'Abre camino y salva a la ovejita',
-  burbujas: 'Apunta y junta tres iguales', ladrillos: 'Rebota la pelota y rompe el muro', carrera: 'Esquiva, adelanta y llega primero', batalla: 'Hunde la flota de la IA',
+  burbujas: 'Apunta y junta tres iguales', ladrillos: 'Rebota la pelota y rompe el muro', carrera: 'En autos, esquí o en el agua', batalla: 'Hunde la flota de la IA',
   grua: 'Suelta los pisos y arma la torre',
   rebote: 'Gira la torre y deja caer la pelota',
   autitos: 'Despeja el paso y saca el auto rojo', bandejas: 'Llena cada bandeja con su color',
@@ -310,11 +310,12 @@ function bars(g, d) {
 }
 function setup(g) {
   const m = GAMES[g], el = $('#setup'), sv = savedOf(g), adv = advise(g); picked = sv ? sv.d : adv; el.style.setProperty('--a', m.color);
-  el.innerHTML = `<div class="wrap"><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p><button class="tx" id="fv" style="--i:1" aria-pressed="${isFav(g)}">${STAR}Favorito</button>${art(g)}</div><div class="in">
+  el.innerHTML = `<div class="wrap"><div class="cols"><div class="hero in"><h1 tabindex="-1" style="outline:0">${m.name}</h1><p style="--i:1">${m.desc}</p><p class="by" style="--i:1">Inspirado en ${CREDIT[g][0]}</p><button class="tx" id="fv" style="--i:1" aria-pressed="${isFav(g)}">${STAR}Favorito</button>${art(g)}</div><div class="in">${m.kinds ? `<fieldset class="seg kinds"><legend class="sr">Tipo de carrera</legend>${m.kinds.map((n, i) => `<label><input type="radio" name="kind" value="${i}" ${i === (S.set.race || 0) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</fieldset>` : ''}
   <fieldset class="lv"><legend class="sr">Dificultad</legend>${SHOWN.filter(d => m.subs[d]).map(d => { const s = m.subs[d], x = S.g[g]?.[d]; return `<label><input type="radio" name="d" value="${d}" ${d === picked ? 'checked' : ''}><b>${lvName(g, d)}${d === adv ? '<em>Para ti</em>' : ''}</b><small>${s}</small><span class="r">${d === 4 ? (x?.s ? `Récord <strong>${x.s}</strong>` : '') : m.vs ? (x?.s ? `Mejor racha <strong>${x.s}</strong>` : '') : x?.b ? `Récord <strong>${mmss(x.b)}</strong>` : x?.m ? `Llegaste a <strong>${x.m}</strong>` : ''}</span></label>`; }).join('')}</fieldset>
   <div id="hs" style="--i:1"></div><div class="btns" style="--i:2"><button class="cta" id="go"></button></div></div></div></div>`;
   const upd = () => { const c = sv && sv.d === picked; $('#go').textContent = c ? m.vs ? 'Continuar partida' : `Continuar en ${mmss(sv.t)}` : picked === 4 || m.vs ? 'Jugar' : `Jugar nivel ${(S.g[g]?.[picked]?.w || 0) + 1}`; $('#hs').innerHTML = bars(g, picked); };
   upd(); el.querySelector('.lv').onchange = e => { picked = +e.target.value; snd(picked * 2); upd(); };
+  const kd = el.querySelector('.kinds'); if (kd) kd.onchange = e => { S.set.race = +e.target.value; S.set.ts = Date.now(); saveLocal(true); snd(3 + S.set.race * 2); };
   $('#fv').onclick = () => { toggleFav(g); $('#fv').setAttribute('aria-pressed', isFav(g)); }; $('#go').onclick = () => toPlay(g, picked, sv && sv.d === picked);
 }
 
