@@ -215,7 +215,7 @@ Object.assign(GAMES, { memo: {
 } });
 Object.assign(GAMES, { reversi: {
   name: 'Reversi', color: '#8fd9c4', vs: true, desc: 'Encierra las fichas de la IA y conviértelas en tuyas.',
-  subs: ['Juega casi al azar', 'Se equivoca harto', 'Ya cuida las esquinas', 'Mira 2 jugadas adelante', , 'Mira 3 jugadas y calcula el final', 'Mira 5 jugadas y calcula el final', 'Lo mejor que puede'],
+  subs: ['Te deja las esquinas', 'Se equivoca harto', 'Juega sin mucho plan', 'Ya cuida las esquinas', , 'Se equivoca poco', 'Mira 3 jugadas adelante', 'Lo mejor que puede'],
   how: ['Pon una ficha de modo que las de la IA queden encerradas en línea entre dos tuyas: todas esas pasan a ser tuyas.', 'Los puntos muestran dónde puedes jugar. Si no puedes, pasas el turno.', 'Gana quien tiene más fichas al final. Un truco: las esquinas nunca se pueden dar vuelta.', 'Teclado: flechas y Enter.'],
   make: (r, d) => ({ first: turnOf('reversi', d) }), init: p => ({ b: IA.revStart(p.first), t: p.first, l: -1 }),
   mount(ctx) {

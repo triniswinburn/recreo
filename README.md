@@ -1,6 +1,6 @@
 # Recreo
 
-Treinta y un juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Rebote, Grúa, Burbujas, Ladrillos, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Carrera, Batalla naval, Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
+Treinta y dos juegos mentales en español: Reinas, Sudoku, Trazo, Bloques, Autitos, Víbora, Bandejas, Rebote, Grúa, Burbujas, Ladrillos, Rescate, Flechas, Suma, Conecta, Solitario, Buscaminas, Pirámide, Retazos, Mahjong, Frascos, 2048, Palabra y Nonograma. Contra la IA: Carrera, Batalla naval, Letras, Memorice, Puntos y cajas, Reversi, Cuatro en línea y Ajedrez.
 
 - Hasta siete dificultades por juego, de Suave a Leyenda
 - Favoritos para dejar a mano los que más juegas
@@ -29,6 +29,7 @@ El progreso se guarda solo en el navegador de cada persona.
 | `vibora.js` | Víbora |
 | `autitos.js` | Autitos y sus tableros verificados |
 | `arcade.js` | Burbujas, Ladrillos y base común de los juegos de acción |
+| `rescate.js` | Rescate y su buscador de soluciones |
 | `carrera.js` | Carrera |
 | `batalla.js` | Batalla naval |
 | `grua.js` | Grúa |
@@ -64,6 +65,7 @@ Ninguno de estos juegos es creación propia. Recreo es un homenaje personal, con
 | Grúa | Tower Bloxx, de Digital Chocolate |
 | Burbujas | Puzzle Bobble, de Taito |
 | Ladrillos | Breakout, de Atari |
+| Rescate | Juegos de reventar bloques, como Toon Blast, de Peak |
 | Carrera | Clásicos de carreras, como OutRun, de Sega |
 | Batalla naval | Juego tradicional, popularizado como Battleship por Milton Bradley |
 | Palabra | Wordle, de Josh Wardle |

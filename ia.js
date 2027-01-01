@@ -186,9 +186,10 @@ const IA = (() => {
     const l = revMoves(b, p); if (!l.length) { if (!revMoves(b, -p).length) return revDiff(b, p) * 1000; return -revDig(b, -p, d - 1, -hi, -lo, full); }
     l.sort((x, y) => RW[y] - RW[x]); for (const i of l) { const f = revFlips(b, i, p); b[i] = p; for (const k of f) b[k] = p; let s; try { s = -revDig(b, -p, d - 1, -hi, -lo, full); } finally { b[i] = 0; for (const k of f) b[k] = -p; } if (s > lo) { lo = s; if (lo >= hi) break; } } return lo;
   }
-  const REV = [{ d: 0, slip: .55 }, { d: 1, slip: .45 }, { d: 1, slip: .15 }, { d: 2, slip: .08 }, null, { d: 3, slip: .04, end: 6 }, { d: 5, slip: 0, end: 10 }, { d: 12, slip: 0, end: 12 }];
+  // bad: qué tan seguido elige a propósito su peor jugada, para que los primeros niveles se puedan ganar
+  const REV = [{ d: 0, slip: 1, bad: .8 }, { d: 0, slip: 1, bad: .4 }, { d: 0, slip: .6, bad: .12 }, { d: 1, slip: .5 }, null, { d: 1, slip: .2 }, { d: 3, slip: .06, end: 6 }, { d: 12, slip: 0, end: 12 }];
   function playRev(b0, p, lv, rnd = Math.random, ms = 650) {
-    const b = b0.slice(), L = REV[lv], l = revMoves(b, p).sort((x, y) => RW[y] - RW[x]); if (l.length < 2) return l[0] ?? -1; if (rnd() < L.slip) return l[Math.floor(rnd() * l.length)];
+    const b = b0.slice(), L = REV[lv], l = revMoves(b, p).sort((x, y) => RW[y] - RW[x]); if (l.length < 2) return l[0] ?? -1; if (L.bad && rnd() < L.bad) return l.map(i => { const f = revFlips(b, i, p); b[i] = p; for (const k of f) b[k] = p; const s = revRate(b, p); b[i] = 0; for (const k of f) b[k] = -p; return [s + rnd(), i]; }).sort((x, y) => x[0] - y[0])[0][1]; if (rnd() < L.slip) return l[Math.floor(rnd() * l.length)];
     if (!L.d) return l.map(i => [revFlips(b, i, p).length + rnd(), i]).sort((x, y) => y[0] - x[0])[0][1]; // el que recién parte: come todo lo que puede
     const root = (d, full) => { let lo = -1e9, pick = l[0]; for (const i of l) { const f = revFlips(b, i, p); b[i] = p; for (const k of f) b[k] = p; let s; try { s = -revDig(b, -p, d - 1, -1e9, -lo, full); } finally { b[i] = 0; for (const k of f) b[k] = -p; } if (s > lo) { lo = s; pick = i; } } return pick; };
     const free = b.filter(q => !q).length; let best = l[0]; const t = now(); nodes = 0;
